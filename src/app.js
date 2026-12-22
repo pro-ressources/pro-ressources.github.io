@@ -1,7 +1,8 @@
 import { auth, ADMIN_EMAIL } from './config/firebase.js';
 import { loginWithGoogle, logout } from './services/auth.js';
 import { fetchFournisseurs, fetchBibliotheque, fetchFavorites, toggleFavoriteDoc, deleteItem, saveFournisseurDoc, saveBiblioDoc, proposerFournisseurDoc, approuverFournisseurDoc, refuserFournisseurDoc, modifierPropositionDoc, supprimerFournisseurDefinitif } from './services/firestore.js';
-import { calcPoids, calcSurf, convInchToMm, convMmToInch, updateEscLabel, calcEscalier, calcPlafond, calcCarrelage, initMaterialsFromAPI } from './utils/calculators.js';
+import { calcPoids, calcSurf, convInchToMm, convMmToInch, updateEscLabel, calcEscalier, calcPlafond, calcCarrelage, initMaterials } from './utils/calculators.js';
+import { API_URL, BACKEND_AVAILABLE } from './config/env.js';
 import { getSuppliers, invalidateSuppliersCache } from './services/directoryService.js';
 import { filterAndSortSuppliers, getSupplierBadgeClass, escapeHtml, extractUniqueCategories } from './utils/directoryLogic.js';
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
@@ -152,7 +153,16 @@ function updateUIState(isLoggedIn, user) {
     if (devisMainContent) devisMainContent.style.display = isLoggedIn ? 'block' : 'none';
 }
 
+// Sans backend (site en ligne), le module Devis est entièrement masqué.
+if (!BACKEND_AVAILABLE) {
+    document.getElementById('btn-devis')?.closest('li')?.remove();
+    document.getElementById('section-devis')?.setAttribute('hidden', '');
+}
+
 window.changerOnglet = function(onglet) {
+    // Un onglet Devis mémorisé en local ne doit pas donner une page vide en ligne.
+    if (onglet === 'devis' && !BACKEND_AVAILABLE) onglet = 'annuaire';
+
     ['annuaire', 'outils', 'devis', 'biblio', 'admin', 'favoris'].forEach(id => { 
         const sec = document.getElementById('section-'+id);
         const btn = document.getElementById('btn-'+id);
@@ -999,7 +1009,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if(filterLogiciel) filterLogiciel.addEventListener("change", fb);
     
     loadFournisseurs();
-    initMaterialsFromAPI();
+    initMaterials();
     
     // Initialiser une ligne vide pour les devis
     if(typeof ajouterLigneDevis === 'function') ajouterLigneDevis();
@@ -1014,7 +1024,6 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // === LOGIQUE DEVIS (V2) ===
-const API_URL = 'http://127.0.0.1:8000/api';
 let devisClients = [];
 
 async function getDevisAuthHeaders(includeJson = true) {

@@ -15,13 +15,13 @@ import {
     calculateFloorTiling
 } from './pureCalculators.js';
 
-// ── Chargement dynamique optionnel des matériaux depuis l'API ────────────────
-export async function initMaterialsFromAPI(apiUrl = 'http://127.0.0.1:8000/api/materials') {
+// ── Chargement des matériaux depuis un fichier statique ─────────────────────
+export async function initMaterials() {
     const selectElem = document.getElementById('calc-mat');
     if (!selectElem) return;
 
     try {
-        const response = await fetch(apiUrl, { signal: AbortSignal.timeout(1500) });
+        const response = await fetch(new URL('../../assets/data/materials.json', import.meta.url));
         if (!response.ok) return;
         const materials = await response.json();
         if (Array.isArray(materials) && materials.length > 0) {
@@ -29,13 +29,13 @@ export async function initMaterialsFromAPI(apiUrl = 'http://127.0.0.1:8000/api/m
             materials.forEach(m => {
                 const opt = document.createElement('option');
                 opt.value = m.densite;
-                opt.textContent = `${m.nom} (${m.densite})${m.fabricant ? ` — ${m.fabricant}` : ''}`;
+                opt.textContent = `${m.nom} (${m.densite})`;
                 selectElem.appendChild(opt);
             });
             calcPoids();
         }
     } catch {
-        // En cas d'absence de serveur API, on conserve silencieusement la liste locale HTML.
+        // Fichier indisponible : on conserve la liste locale présente dans le HTML.
     }
 }
 

@@ -15,8 +15,9 @@ Détail complet : `CONTEXTE.md` (local, non versionné).
 cd backend; .\.venv\Scripts\uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 ```powershell
-python -m http.server 3000
+python -m http.server 3000 --bind 127.0.0.1
 ```
+Aperçu comme en ligne (sans backend) : `http://pages.localhost:3000`
 ```powershell
 cd frontend; npm.cmd run dev
 ```
