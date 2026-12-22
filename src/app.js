@@ -145,7 +145,8 @@ function updateUIState(isLoggedIn, user) {
         document.getElementById('logged-in-view').style.display = 'block'; 
         document.getElementById('user-name').innerText = user.displayName.split(' ')[0]; 
         document.getElementById('user-photo').src = user.photoURL; 
-        loadBibliotheque(); 
+        // Bibliothèque 3D pas encore opérationnelle : réservée à l'administrateur.
+        if (user.email === ADMIN_EMAIL) loadBibliotheque(); 
     } else { 
         document.getElementById('logged-out-view').style.display = 'block'; 
         document.getElementById('logged-in-view').style.display = 'none'; 
@@ -167,6 +168,7 @@ if (!BACKEND_AVAILABLE) {
 window.changerOnglet = function(onglet) {
     // Un onglet Devis mémorisé en local ne doit pas donner une page vide en ligne.
     if (onglet === 'devis' && !BACKEND_AVAILABLE) onglet = 'annuaire';
+    if (onglet === 'biblio' && currentUser?.email !== ADMIN_EMAIL) onglet = 'annuaire';
 
     ['annuaire', 'outils', 'devis', 'biblio', 'admin', 'favoris'].forEach(id => { 
         const sec = document.getElementById('section-'+id);
@@ -1012,7 +1014,7 @@ onAuthStateChanged(auth, async (user) => {
             toggleAds(false); 
         } else { 
             if(navAdmin) navAdmin.style.display = 'none'; 
-            if(navBiblio) navBiblio.style.display = 'block'; 
+            if(navBiblio) navBiblio.style.display = 'none'; 
             toggleAds(true); 
         }
         
