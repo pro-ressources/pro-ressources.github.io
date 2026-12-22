@@ -23,6 +23,13 @@ cd frontend; npm.cmd run dev
 ```
 Tests : `cd frontend; npm.cmd run test:run`
 
+## Règles
+- Sauvegarder la base avant de la modifier.
+- Ne rien supprimer sans mon accord.
+- Tester après chaque correction.
+- Aucun push sans ma demande.
+- Au début d'une tâche sur un bug, lire `AUDIT.md` (local, non versionné) si besoin.
+
 ## Git
 - Dépôt : `pro-ressources/pro-ressources.github.io` (public).
 - Aucun push sans demande explicite. Jamais de push forcé.
