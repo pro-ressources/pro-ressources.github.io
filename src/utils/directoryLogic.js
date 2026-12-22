@@ -5,6 +5,22 @@
  */
 
 /**
+ * N'accepte que les liens web (http, https ou relatifs). Un lien « javascript: »
+ * ou « data: » est remplacé par « # ». Le résultat reste à échapper avant insertion.
+ * @param {string} url
+ * @returns {string}
+ */
+export function safeUrl(url) {
+    if (typeof url !== 'string' || !url.trim()) return '#';
+    try {
+        const protocole = new URL(url.trim(), 'https://exemple.invalid/').protocol;
+        return protocole === 'http:' || protocole === 'https:' ? url.trim() : '#';
+    } catch {
+        return '#';
+    }
+}
+
+/**
  * Échappe les caractères HTML dangereux pour prévenir les failles XSS.
  * @param {string} str 
  * @returns {string}

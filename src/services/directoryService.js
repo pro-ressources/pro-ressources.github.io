@@ -7,7 +7,9 @@
 
 import { fetchFournisseurs } from './firestore.js';
 
-const CACHE_KEY = 'proressources_suppliers_cache';
+const CACHE_KEY = 'proressources_suppliers_public';
+// L'ancien cache contenait toute la collection, propositions et e-mails compris.
+try { localStorage.removeItem('proressources_suppliers_cache'); } catch { /* stockage indisponible */ }
 let _memoryCache = null;
 
 /**

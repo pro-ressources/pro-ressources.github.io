@@ -1,0 +1,63 @@
+// Règles strictes : vos règles + la protection des e-mails. NON testées dans Firebase.
+// À publier seulement APRÈS la mise en ligne de la version 2026 et « Préparer les fiches »
+// (onglet Admin) : avec ces règles, l'ancien site de 2025 ne peut plus lire l'annuaire.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function connecte() {
+      return request.auth != null;
+    }
+    function admin() {
+      return connecte()
+        && request.auth.token.email == "3d.build.007@gmail.com"
+        && request.auth.token.email_verified == true;
+    }
+
+    match /fournisseurs/{id} {
+      allow read: if resource.data.get('status', '') == 'approved'
+        || admin()
+        || (connecte() && resource.data.get('proposeParUid', '') == request.auth.uid);
+      // Un utilisateur ne peut créer qu'une proposition en attente, sans e-mail.
+      allow create: if admin() || (connecte()
+        && request.resource.data.status == 'pending'
+        && request.resource.data.proposeParUid == request.auth.uid
+        && request.resource.data.keys().hasOnly(
+             ['nom', 'categorie', 'produit', 'lien', 'desc', 'proposeParUid', 'status', 'dateProposition']));
+      allow update, delete: if admin();
+    }
+
+    // E-mails des contributeurs : l'administrateur et l'intéressé seulement.
+    match /propositions_contacts/{id} {
+      allow read: if admin() || (connecte() && resource.data.uid == request.auth.uid);
+      allow create: if admin() || (connecte()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && getAfter(/databases/$(database)/documents/fournisseurs/$(id)).data.proposeParUid == request.auth.uid);
+      allow update, delete: if admin();
+    }
+
+    match /meta/{id} {
+      allow read: if true;
+      allow write: if admin();
+    }
+
+    match /bibliotheque/{id} {
+      allow read: if true;
+      allow write: if admin();
+    }
+
+    // Projets : chacun gère les siens (règles reprises sans changement).
+    match /projets/{id} {
+      allow read, update, delete: if connecte() && resource.data.uid == request.auth.uid;
+      allow create: if connecte() && request.resource.data.uid == request.auth.uid;
+    }
+
+    match /favoris/{id} {
+      allow read, delete: if connecte() && resource.data.uid == request.auth.uid;
+      allow create, update: if connecte()
+        && request.resource.data.uid == request.auth.uid
+        && id.matches(request.auth.uid + '_.*');
+    }
+  }
+}

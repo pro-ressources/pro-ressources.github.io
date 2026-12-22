@@ -1,10 +1,10 @@
 import { auth, ADMIN_EMAIL } from './config/firebase.js';
 import { loginWithGoogle, logout } from './services/auth.js';
-import { fetchFournisseurs, fetchBibliotheque, fetchFavorites, toggleFavoriteDoc, deleteItem, saveFournisseurDoc, saveBiblioDoc, proposerFournisseurDoc, approuverFournisseurDoc, refuserFournisseurDoc, modifierPropositionDoc, supprimerFournisseurDefinitif } from './services/firestore.js';
+import { fetchFournisseurs, fetchBibliotheque, fetchFavorites, toggleFavoriteDoc, deleteItem, saveFournisseurDoc, saveBiblioDoc, proposerFournisseurDoc, fetchFournisseursAdmin, fetchMesPropositions, annuairePrepare, preparerAnnuaire, approuverFournisseurDoc, refuserFournisseurDoc, modifierPropositionDoc, supprimerFournisseurDefinitif } from './services/firestore.js';
 import { calcPoids, calcSurf, convInchToMm, convMmToInch, updateEscLabel, calcEscalier, calcPlafond, calcCarrelage, initMaterials } from './utils/calculators.js';
 import { API_URL, BACKEND_AVAILABLE } from './config/env.js';
 import { getSuppliers, invalidateSuppliersCache } from './services/directoryService.js';
-import { filterAndSortSuppliers, getSupplierBadgeClass, escapeHtml, extractUniqueCategories } from './utils/directoryLogic.js';
+import { filterAndSortSuppliers, getSupplierBadgeClass, escapeHtml, safeUrl, extractUniqueCategories } from './utils/directoryLogic.js';
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
 // Expose calculators to window for inline HTML handlers
@@ -21,9 +21,14 @@ window.calcCarrelage = calcCarrelage;
 window.loginWithGoogle = loginWithGoogle;
 window.logout = logout;
 
+// Texte saisi ou enregistré : à passer par ici avant de l'insérer dans du HTML.
+const txt = valeur => escapeHtml(String(valeur ?? ''));
+// Idem pour une adresse placée dans href : les liens « javascript: » sont neutralisés.
+const lienSur = url => txt(safeUrl(url));
+
 // Global State
 let currentUser = null;
-let allRawSuppliers = [];
+let mesPropositions = [];
 let fournisseursData = [];
 let pendingPropositions = [];
 let biblioData = [];
@@ -192,14 +197,14 @@ function renderFavoritesPage() {
     fournisseursData.forEach(item => { 
         if (userFavorites.has(item.docId)) { 
             count++; 
-            tbody.innerHTML += `<tr><td class="fw-bold">${item.nom}</td><td><span class="badge badge-soft badge-blue">Fournisseur</span></td><td class="text-muted small">${item.desc}</td><td class="text-end"><a href="${item.lien}" target="_blank" class="btn btn-sm btn-outline-dark">Voir</a> <button onclick="toggleFavorite('fournisseurs', '${item.docId}')" class="btn btn-sm text-danger"><i class="bi bi-x-lg"></i></button></td></tr>`; 
+            tbody.innerHTML += `<tr><td class="fw-bold">${txt(item.nom)}</td><td><span class="badge badge-soft badge-blue">Fournisseur</span></td><td class="text-muted small">${txt(item.desc)}</td><td class="text-end"><a href="${lienSur(item.lien)}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-dark">Voir</a> <button data-id="${txt(item.docId)}" onclick="toggleFavorite('fournisseurs', this.dataset.id)" class="btn btn-sm text-danger"><i class="bi bi-x-lg"></i></button></td></tr>`; 
         } 
     });
     
     biblioData.forEach(item => { 
         if (userFavorites.has(item.docId)) { 
             count++; 
-            tbody.innerHTML += `<tr><td class="fw-bold">${item.nom}</td><td><span class="badge badge-soft badge-warning text-dark">3D</span></td><td class="text-muted small">${item.logiciel}</td><td class="text-end"><a href="${item.lien}" target="_blank" class="btn btn-sm btn-outline-dark">DL</a> <button onclick="toggleFavorite('biblio', '${item.docId}')" class="btn btn-sm text-danger"><i class="bi bi-x-lg"></i></button></td></tr>`; 
+            tbody.innerHTML += `<tr><td class="fw-bold">${txt(item.nom)}</td><td><span class="badge badge-soft badge-warning text-dark">3D</span></td><td class="text-muted small">${txt(item.logiciel)}</td><td class="text-end"><a href="${lienSur(item.lien)}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-dark">DL</a> <button data-id="${txt(item.docId)}" onclick="toggleFavorite('biblio', this.dataset.id)" class="btn btn-sm text-danger"><i class="bi bi-x-lg"></i></button></td></tr>`; 
         } 
     });
     
@@ -416,11 +421,9 @@ window.sauvegarderFichier = async function(e) {
 
 async function loadFournisseurs(force=false) { 
     try {
-        allRawSuppliers = await getSuppliers(force); 
+        const publiques = await getSuppliers(force); 
         // Isolation : la vue publique n'affiche QUE les fournisseurs approuvés ou historiques (sans statut)
-        fournisseursData = allRawSuppliers.filter(s => s && (!s.status || s.status === 'approved'));
-        // File de modération admin (uniquement pending)
-        pendingPropositions = allRawSuppliers.filter(s => s && s.status === 'pending');
+        fournisseursData = publiques.filter(s => s && (!s.status || s.status === 'approved'));
 
         const loader = document.getElementById('loader-annuaire');
         if(loader) loader.style.display='none'; 
@@ -428,12 +431,63 @@ async function loadFournisseurs(force=false) {
         if(wrap) wrap.style.display='table'; 
         populateCategoryDropdowns();
         fa(); 
-        renderPendingProposals(pendingPropositions);
-        if (currentUser) renderUserPropositions();
     } catch(e) {
         console.error("Erreur chargement fournisseurs:", e);
     }
+    await chargerDonneesPrivees();
 }
+
+// Propositions : toutes pour l'administrateur, les siennes pour un utilisateur.
+// Elles ne passent jamais par le cache du navigateur.
+async function chargerDonneesPrivees() {
+    pendingPropositions = [];
+    mesPropositions = [];
+    if (!currentUser) return;
+    try {
+        if (currentUser.email === ADMIN_EMAIL) {
+            const toutes = await fetchFournisseursAdmin();
+            pendingPropositions = toutes.filter(s => s.status === 'pending');
+            mesPropositions = toutes.filter(s => s.proposeParUid === currentUser.uid);
+            afficherPreparation(!(await annuairePrepare()) || toutes.some(s => !s.status));
+        } else {
+            mesPropositions = await fetchMesPropositions(currentUser.uid);
+        }
+    } catch(e) {
+        console.error("Erreur chargement propositions:", e);
+    }
+    renderPendingProposals(pendingPropositions);
+    renderUserPropositions();
+}
+
+// Bandeau administrateur, tant que les anciennes fiches n'ont pas de statut.
+function afficherPreparation(aFaire) {
+    document.getElementById('bandeau-preparation')?.remove();
+    const section = document.getElementById('section-admin');
+    if (!aFaire || !section) return;
+    const bandeau = document.createElement('div');
+    bandeau.id = 'bandeau-preparation';
+    bandeau.className = 'alert alert-warning d-flex justify-content-between align-items-center gap-3';
+    bandeau.innerHTML = '<span>Sécurité : les anciennes fiches doivent être préparées (statut « publié », e-mails mis à part). Une sauvegarde est téléchargée avant.</span>' +
+        '<button type="button" class="btn btn-sm btn-dark flex-shrink-0" onclick="lancerPreparationAnnuaire()">Préparer les fiches</button>';
+    section.prepend(bandeau);
+}
+
+window.lancerPreparationAnnuaire = async function() {
+    if (!confirm("Sauvegarder puis préparer toutes les fiches fournisseurs ?")) return;
+    try {
+        const sauvegarde = JSON.stringify(await fetchFournisseursAdmin(), null, 2);
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([sauvegarde], { type: 'application/json' }));
+        a.download = `fournisseurs-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        await preparerAnnuaire();
+        invalidateSuppliersCache();
+        await loadFournisseurs(true);
+        window.Swal.fire("Terminé", "Les fiches sont prêtes.", "success");
+    } catch (e) {
+        window.Swal.fire({ title: "Erreur", text: e.message, icon: "error" });
+    }
+};
 
 function renderPendingProposals(pendingList) {
     const tbody = document.getElementById('tbodyPropositionsEnAttente');
@@ -462,7 +516,7 @@ function renderPendingProposals(pendingList) {
         const safeCat = escapeHtml(item.categorie || 'Non classé');
         const safeProd = escapeHtml(item.produit || '-');
         const safeDesc = escapeHtml(item.desc || '-');
-        const safeLien = encodeURI(item.lien || '#');
+        const safeLien = lienSur(item.lien);
         const badgeClass = getSupplierBadgeClass(item.categorie);
         const proposePar = escapeHtml(item.proposePar || 'Utilisateur inconnu');
         const dateStr = item.dateProposition ? new Date(item.dateProposition).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-';
@@ -472,17 +526,17 @@ function renderPendingProposals(pendingList) {
             <td><span class="badge badge-soft ${badgeClass}">${safeCat}</span></td>
             <td><small>${safeProd}</small></td>
             <td class="text-muted small">${safeDesc}</td>
-            <td><a href="${safeLien}" target="_blank" class="btn btn-sm btn-outline-secondary py-0 px-2" title="Visiter le site"><i class="bi bi-box-arrow-up-right"></i></a></td>
+            <td><a href="${safeLien}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary py-0 px-2" title="Visiter le site"><i class="bi bi-box-arrow-up-right"></i></a></td>
             <td><small class="d-block text-dark fw-semibold">${proposePar}</small><small class="text-muted">${dateStr}</small></td>
             <td class="text-end pe-3">
                 <div class="d-inline-flex gap-1">
-                    <button type="button" class="btn btn-sm btn-outline-primary px-2 py-1" onclick="ouvrirModalEditerProposition('${safeDocId}')" title="Modifier avant validation">
+                    <button type="button" class="btn btn-sm btn-outline-primary px-2 py-1" data-id="${safeDocId}" onclick="ouvrirModalEditerProposition(this.dataset.id)" title="Modifier avant validation">
                         <i class="bi bi-pencil-fill me-1"></i>Modifier
                     </button>
-                    <button type="button" class="btn btn-sm btn-success fw-bold px-2 py-1" onclick="validerProposition('${safeDocId}')" title="Valider et publier dans l'annuaire">
+                    <button type="button" class="btn btn-sm btn-success fw-bold px-2 py-1" data-id="${safeDocId}" onclick="validerProposition(this.dataset.id)" title="Valider et publier dans l'annuaire">
                         <i class="bi bi-check-lg me-1"></i>Valider
                     </button>
-                    <button type="button" class="btn btn-sm btn-outline-danger px-2 py-1" onclick="refuserProposition('${safeDocId}')" title="Refuser cette proposition">
+                    <button type="button" class="btn btn-sm btn-outline-danger px-2 py-1" data-id="${safeDocId}" onclick="refuserProposition(this.dataset.id)" title="Refuser cette proposition">
                         <i class="bi bi-x-lg me-1"></i>Refuser
                     </button>
                 </div>
@@ -550,9 +604,8 @@ window.envoyerPropositionFournisseur = async function(e) {
             produit: prod,
             lien,
             desc,
-            proposePar: currentUser.email,
             proposeParUid: currentUser.uid
-        });
+        }, currentUser.email);
 
         invalidateSuppliersCache();
 
@@ -636,10 +689,10 @@ window.sauvegarderModifProposition = async function(e, approve = false) {
     try {
         if (approve) {
             await approuverFournisseurDoc(docId, updatedData);
-            window.Swal.fire("Validé et publié !", `Le fournisseur « ${nom} » a été mis à jour et publié dans l'annuaire.`, "success");
+            window.Swal.fire({ title: "Validé et publié !", text: `Le fournisseur « ${nom} » a été mis à jour et publié dans l'annuaire.`, icon: "success" });
         } else {
             await modifierPropositionDoc(docId, updatedData);
-            window.Swal.fire("Enregistré !", `Les modifications ont été enregistrées pour « ${nom} ».`, "success");
+            window.Swal.fire({ title: "Enregistré !", text: `Les modifications ont été enregistrées pour « ${nom} ».`, icon: "success" });
         }
 
         const modalEl = document.getElementById('modalEditerProposition');
@@ -687,10 +740,7 @@ function renderUserPropositions() {
     const badge = document.getElementById('badge-user-prop-count');
     if (!currentUser) return;
 
-    const userList = allRawSuppliers.filter(item => 
-        (item.proposeParUid && item.proposeParUid === currentUser.uid) ||
-        (item.proposePar && currentUser.email && item.proposePar.toLowerCase() === currentUser.email.toLowerCase())
-    );
+    const userList = [...mesPropositions];
 
     if (badge) {
         badge.innerText = userList.length;
@@ -725,7 +775,7 @@ function renderUserPropositions() {
 
         if (item.status === 'approved') {
             statusBadge = `<span class="badge bg-success"><i class="bi bi-check-circle-fill me-1"></i>Validé</span>`;
-            actionBtn = `<button class="btn btn-sm btn-outline-dark py-0 px-2" onclick="voirDansAnnuaire('${escapeHtml(item.nom)}')"><i class="bi bi-arrow-right me-1"></i>Voir</button>`;
+            actionBtn = `<button class="btn btn-sm btn-outline-dark py-0 px-2" data-nom="${txt(item.nom)}" onclick="voirDansAnnuaire(this.dataset.nom)"><i class="bi bi-arrow-right me-1"></i>Voir</button>`;
         } else if (item.status === 'rejected') {
             statusBadge = `<span class="badge bg-danger"><i class="bi bi-x-circle-fill me-1"></i>Refusé</span>`;
             actionBtn = `<span class="text-muted small">—</span>`;
@@ -783,7 +833,7 @@ window.validerProposition = async function(docId) {
             await approuverFournisseurDoc(docId);
             invalidateSuppliersCache();
             await loadFournisseurs(true);
-            window.Swal.fire('Validé !', `Le fournisseur « ${nom} » a été publié avec succès.`, 'success');
+            window.Swal.fire({ title: 'Validé !', text: `Le fournisseur « ${nom} » a été publié avec succès.`, icon: 'success' });
         } catch (err) {
             console.error("Erreur validation proposition:", err);
             window.Swal.fire('Erreur', err.message, 'error');
@@ -846,18 +896,18 @@ function renderFournisseurs(data) {
         const safeCat = escapeHtml(i.categorie);
         const safeDesc = escapeHtml(i.desc);
         const safeProd = escapeHtml(i.produit);
-        const safeLien = encodeURI(i.lien || '#');
+        const safeLien = lienSur(i.lien);
         
-        const btns = isAdmin ? `<button class="btn btn-sm btn-edit" onclick="editerFournisseur('${safeDocId}')"><i class="bi bi-pencil-fill"></i></button><button class="btn btn-sm btn-delete" onclick="supprimerItem('fournisseurs', '${safeDocId}')"><i class="bi bi-trash-fill"></i></button>` : ''; 
+        const btns = isAdmin ? `<button class="btn btn-sm btn-edit" data-id="${safeDocId}" onclick="editerFournisseur(this.dataset.id)"><i class="bi bi-pencil-fill"></i></button><button class="btn btn-sm btn-delete" data-id="${safeDocId}" onclick="supprimerItem('fournisseurs', this.dataset.id)"><i class="bi bi-trash-fill"></i></button>` : ''; 
         const starClass = userFavorites.has(i.docId) ? "bi-star-fill text-warning" : "bi-star"; 
-        const starBtn = currentUser ? `<i class="bi ${starClass} btn-fav" id="fav-btn-${safeDocId}" onclick="toggleFavorite('fournisseurs', '${safeDocId}')"></i>` : ''; 
+        const starBtn = currentUser ? `<i class="bi ${starClass} btn-fav" id="fav-btn-${safeDocId}" data-id="${safeDocId}" onclick="toggleFavorite('fournisseurs', this.dataset.id)"></i>` : ''; 
         
         return `<tr class="table-row-hover">
             <td class="ps-4"><div class="d-flex align-items-center">${starBtn}<span class="fw-bold text-dark">${safeNom}</span></div></td>
-            <td><span class="badge badge-soft ${badge}" role="button" onclick="filterByCategory('${safeCat}')" title="Filtrer uniquement sur « ${safeCat} »" style="cursor:pointer;">${safeCat}</span></td>
+            <td><span class="badge badge-soft ${badge}" role="button" data-cat="${safeCat}" onclick="filterByCategory(this.dataset.cat)" title="Filtrer uniquement sur « ${safeCat} »" style="cursor:pointer;">${safeCat}</span></td>
             <td class="text-muted small">${safeDesc}</td>
             <td>${safeProd}</td>
-            <td class="text-end pe-4 admin-actions">${btns}<a href="${safeLien}" target="_blank" class="btn btn-visit btn-sm">Visiter</a></td>
+            <td class="text-end pe-4 admin-actions">${btns}<a href="${safeLien}" target="_blank" rel="noopener" class="btn btn-visit btn-sm">Visiter</a></td>
         </tr>`; 
     });
 
@@ -895,13 +945,14 @@ function renderBibliotheque(data) {
         if(i.logiciel==='SolidWorks') log='background:#FFFBEB; color:#B45309; border:1px solid #FEF3C7;'; 
         if(i.logiciel==='SketchUp') log='background:#EFF6FF; color:#1D4ED8; border:1px solid #DBEAFE;'; 
         
-        let btns = isAdmin ? `<button class="btn btn-sm btn-edit" onclick="editerBiblio('${i.docId}')"><i class="bi bi-pencil-fill"></i></button><button class="btn btn-sm btn-delete" onclick="supprimerItem('bibliotheque', '${i.docId}')"><i class="bi bi-trash-fill"></i></button>` : ''; 
-        let dl = i.prix===0 ? `<a href="${i.lien||'#'}" target="_blank" class="btn btn-sm btn-warning text-white fw-bold"><i class="bi bi-download"></i></a>` : `<button class="btn btn-sm btn-dark fw-bold">${i.prix} €</button>`; 
+        const id = txt(i.docId);
+        let btns = isAdmin ? `<button class="btn btn-sm btn-edit" data-id="${id}" onclick="editerBiblio(this.dataset.id)"><i class="bi bi-pencil-fill"></i></button><button class="btn btn-sm btn-delete" data-id="${id}" onclick="supprimerItem('bibliotheque', this.dataset.id)"><i class="bi bi-trash-fill"></i></button>` : ''; 
+        let dl = i.prix===0 ? `<a href="${lienSur(i.lien)}" target="_blank" rel="noopener" class="btn btn-sm btn-warning text-white fw-bold"><i class="bi bi-download"></i></a>` : `<button class="btn btn-sm btn-dark fw-bold">${txt(i.prix)} €</button>`; 
         let starClass = userFavorites.has(i.docId) ? "bi-star-fill text-warning" : "bi-star"; 
-        let starBtn = currentUser ? `<i class="bi ${starClass} btn-fav" id="fav-btn-${i.docId}" onclick="toggleFavorite('biblio', '${i.docId}')"></i>` : ''; 
-        let visuBtn = i.lien3d ? `<button onclick="open3DViewer('${i.lien3d}')" class="btn btn-sm btn-info text-white me-2"><i class="bi bi-box"></i></button>` : '';
+        let starBtn = currentUser ? `<i class="bi ${starClass} btn-fav" id="fav-btn-${id}" data-id="${id}" onclick="toggleFavorite('biblio', this.dataset.id)"></i>` : ''; 
+        let visuBtn = safeUrl(i.lien3d) !== '#' ? `<button data-url="${lienSur(i.lien3d)}" onclick="open3DViewer(this.dataset.url)" class="btn btn-sm btn-info text-white me-2"><i class="bi bi-box"></i></button>` : '';
         
-        b.innerHTML+=`<tr class="table-row-hover"><td class="ps-4"><div class="d-flex align-items-center">${starBtn}<span class="fw-bold text-dark">${i.nom||""}</span></div></td><td><span class="badge" style="${log}">${i.logiciel}</span></td><td class="text-muted small">${i.desc||""}</td><td>${i.categorie||""}</td><td class="text-end pe-4 admin-actions">${btns}${visuBtn}${dl}</td></tr>`; 
+        b.innerHTML+=`<tr class="table-row-hover"><td class="ps-4"><div class="d-flex align-items-center">${starBtn}<span class="fw-bold text-dark">${txt(i.nom)}</span></div></td><td><span class="badge" style="${log}">${txt(i.logiciel)}</span></td><td class="text-muted small">${txt(i.desc)}</td><td>${txt(i.categorie)}</td><td class="text-end pe-4 admin-actions">${btns}${visuBtn}${dl}</td></tr>`; 
     }); 
 }
 
@@ -955,7 +1006,6 @@ onAuthStateChanged(auth, async (user) => {
             if(navAdmin) navAdmin.style.display = 'block'; 
             if(navBiblio) navBiblio.style.display = 'block'; 
             toggleAds(false); 
-            renderPendingProposals(pendingPropositions);
         } else if (isLamache) { 
             if(navAdmin) navAdmin.style.display = 'none'; 
             if(navBiblio) navBiblio.style.display = 'none'; 
@@ -969,7 +1019,7 @@ onAuthStateChanged(auth, async (user) => {
         const navFav = document.getElementById('nav-favoris-li');
         if(navFav) navFav.style.display = 'block';
         
-        renderUserPropositions();
+        chargerDonneesPrivees();
         if(fournisseursData.length > 0) renderFournisseurs(fournisseursData);
 
         // Actualiser l'espace Devis pour l'utilisateur connecté
@@ -989,6 +1039,8 @@ onAuthStateChanged(auth, async (user) => {
         if (badgeUserProp) badgeUserProp.innerText = '0';
         
         userFavorites.clear(); 
+        pendingPropositions = [];
+        mesPropositions = [];
         toggleAds(true);
         if(fournisseursData.length > 0) renderFournisseurs(fournisseursData);
     }
@@ -1043,7 +1095,7 @@ async function confirmerNumeroDevis(numero, clientNom) {
     if (!existant || (existant.client_nom || '').trim() === clientNom) return numero;
 
     const choix = await window.Swal.fire({
-        title: `Le devis N° ${numero} existe déjà`,
+        titleText: `Le devis N° ${numero} existe déjà`,
         text: `Il est au nom de « ${existant.client_nom} ». Que faire pour « ${clientNom} » ?`,
         icon: 'warning',
         showDenyButton: true,
@@ -1063,17 +1115,16 @@ async function confirmerNumeroDevis(numero, clientNom) {
 window.nouveauDevis = function() {
     if (!confirm("Vider le formulaire pour commencer un nouveau devis ?")) return;
     ['devis-numero', 'devis-client-select', 'devis-client-nom', 'devis-client-adresse',
-     'devis-client-email', 'devis-tva', 'devis-port'].forEach(id => {
+     'devis-client-email', 'devis-tva', 'devis-port', 'devis-acompte-pct'].forEach(id => {
         document.getElementById(id).value = '';
     });
     document.getElementById('devis-remise-globale').value = 0;
-    document.getElementById('devis-acompte-pct').value = 0;
     document.getElementById('devis-validite-jours').value = 30;
     document.getElementById('devis-reglement').selectedIndex = 0;
     document.getElementById('devis-statut-finalise').checked = false;
     document.getElementById('devis-articles-body').innerHTML = '';
     ajouterLigneDevis();
-    initNouveauDevis(); // recharge la TVA et le port par défaut
+    initNouveauDevis(); // recharge la TVA, le port et l'acompte par défaut
 };
 
 async function getDevisAuthHeaders(includeJson = true) {
@@ -1143,12 +1194,13 @@ window.initNouveauDevis = async function() {
         const select = document.getElementById('devis-client-select');
         select.innerHTML = '<option value="">— Saisie manuelle —</option>';
         devisClients.forEach(c => {
-            select.innerHTML += `<option value="${c.id}">${c.nom}</option>`;
+            select.innerHTML += `<option value="${txt(c.id)}">${txt(c.nom)}</option>`;
         });
         
         // Set default values if empty
         if(!document.getElementById('devis-tva').value) document.getElementById('devis-tva').value = config.tva_taux ?? 20;
-        if(!document.getElementById('devis-port').value) document.getElementById('devis-port').value = config.frais_port_ht || 40;
+        if(!document.getElementById('devis-port').value) document.getElementById('devis-port').value = config.frais_port_ht ?? 40;
+        if(!document.getElementById('devis-acompte-pct').value) document.getElementById('devis-acompte-pct').value = config.acompte_defaut_pourcent ?? 30;
         
         if(document.getElementById('devis-articles-body').children.length === 0) {
             ajouterLigneDevis();
@@ -1174,7 +1226,7 @@ window.chargerClientDevis = function() {
         document.getElementById('devis-client-adresse').value = client.adresse || '';
         document.getElementById('devis-client-email').value = client.email || '';
         if(client.tva_taux != null) document.getElementById('devis-tva').value = client.tva_taux;
-        if(client.frais_port) document.getElementById('devis-port').value = client.frais_port;
+        if(client.frais_port != null) document.getElementById('devis-port').value = client.frais_port;
         calculerSousTotalDevis();
     }
 };
@@ -1189,8 +1241,8 @@ window.ajouterLigneDevis = function(data = {}) {
     ).join('');
 
     tr.innerHTML = `
-        <td><input type="text" class="form-control form-control-sm border-0 bg-light" name="ref" value="${data.ref || ''}" placeholder="Réf." oninput="renderPreview()"></td>
-        <td><input type="text" class="form-control form-control-sm border-0 bg-light" name="nom" value="${data.nom || ''}" placeholder="Description" required oninput="renderPreview()"></td>
+        <td><input type="text" class="form-control form-control-sm border-0 bg-light" name="ref" value="${txt(data.ref)}" placeholder="Réf." oninput="renderPreview()"></td>
+        <td><input type="text" class="form-control form-control-sm border-0 bg-light" name="nom" value="${txt(data.nom)}" placeholder="Description" required oninput="renderPreview()"></td>
         <td>
             <select class="form-select form-select-sm border-0 bg-light px-1 text-center" name="unite" onchange="renderPreview()">
                 ${uniteOptions}
@@ -1364,10 +1416,10 @@ window.renderPreview = function() {
             if (desc || pu > 0) {
                 articlesHtml += `
                     <tr>
-                        <td style="padding:1.5mm 0; font-size:8.5pt;">${ref}</td>
-                        <td style="padding:1.5mm 0; font-size:8.5pt;">${desc}</td>
+                        <td style="padding:1.5mm 0; font-size:8.5pt;">${txt(ref)}</td>
+                        <td style="padding:1.5mm 0; font-size:8.5pt;">${txt(desc)}</td>
                         <td style="padding:1.5mm 0; font-size:8.5pt; text-align:right;">${qte}</td>
-                        <td style="padding:1.5mm 0; font-size:8.5pt; text-align:center;">${unite}</td>
+                        <td style="padding:1.5mm 0; font-size:8.5pt; text-align:center;">${txt(unite)}</td>
                         <td style="padding:1.5mm 0; font-size:8.5pt; text-align:right;">${pu.toFixed(2)}</td>
                         <td style="padding:1.5mm 0; font-size:8.5pt; text-align:right;">${remStr}</td>
                         <td style="padding:1.5mm 0; font-size:8.5pt; text-align:right; font-weight:bold;">${netLigne.toFixed(2)}</td>
@@ -1455,22 +1507,22 @@ window.renderPreview = function() {
                 <!-- Colonne droite : DEVIS, N°, Date, puis Entreprise -->
                 <div style="text-align:right; flex-shrink:0; margin-left:10mm;">
                     <div style="font-size:22pt; font-weight:bold; color:#0f172a; line-height:1;">DEVIS</div>
-                    <div style="font-size:10.5pt; font-weight:bold; margin-top:2mm; color:#1e293b;">N° ${num}</div>
+                    <div style="font-size:10.5pt; font-weight:bold; margin-top:2mm; color:#1e293b;">N° ${txt(num)}</div>
                     <div style="font-size:9pt; color:#64748b; margin-top:1mm;">Date : ${dateEmission}</div>
                     <div style="font-size:9pt; color:#64748b; margin-bottom:4mm;">Validité : ${dateValidite} (${validite}j)</div>
-                    <div style="font-size:11pt; font-weight:bold;">${entNom}</div>
-                    <div style="font-size:9pt; white-space:pre-wrap; color:#334155;">${entAdresse}</div>
-                    ${entTel   ? `<div style="font-size:9pt; color:#334155;">Tél : ${entTel}</div>`   : ''}
-                    ${entEmail ? `<div style="font-size:9pt; color:#334155;">E-mail : ${entEmail}</div>` : ''}
+                    <div style="font-size:11pt; font-weight:bold;">${txt(entNom)}</div>
+                    <div style="font-size:9pt; white-space:pre-wrap; color:#334155;">${txt(entAdresse)}</div>
+                    ${entTel   ? `<div style="font-size:9pt; color:#334155;">Tél : ${txt(entTel)}</div>`   : ''}
+                    ${entEmail ? `<div style="font-size:9pt; color:#334155;">E-mail : ${txt(entEmail)}</div>` : ''}
                 </div>
             </div>
 
             <!-- CADRE CLIENT : GAUCHE -->
             <div style="margin-bottom:8mm; width:85mm; background:#f8fafc; border:1px solid #cbd5e1; border-radius:4px; padding:3mm 4mm;">
                 <div style="font-size:7.5pt; font-weight:bold; color:#64748b; text-transform:uppercase; margin-bottom:1mm;">Destinataire / Client</div>
-                <div style="font-size:10.5pt; font-weight:bold; color:#0f172a;">${clientNom}</div>
-                <div style="font-size:9pt; white-space:pre-wrap; color:#334155; margin-top:1mm;">${clientAdresse}</div>
-                ${clientEmail ? `<div style="font-size:8.5pt; color:#475569; margin-top:1mm;">E-mail : ${clientEmail}</div>` : ''}
+                <div style="font-size:10.5pt; font-weight:bold; color:#0f172a;">${txt(clientNom)}</div>
+                <div style="font-size:9pt; white-space:pre-wrap; color:#334155; margin-top:1mm;">${txt(clientAdresse)}</div>
+                ${clientEmail ? `<div style="font-size:8.5pt; color:#475569; margin-top:1mm;">E-mail : ${txt(clientEmail)}</div>` : ''}
             </div>
 
             <!-- TABLEAU DES ARTICLES -->
@@ -1497,10 +1549,10 @@ window.renderPreview = function() {
                 <!-- Gauche : Modalités & Coordonnées -->
                 <div style="width:85mm; font-size:8.5pt; color:#334155;">
                     <div style="font-weight:bold; color:#0f172a; margin-bottom:1.5mm;">Modalités de règlement & Validité :</div>
-                    <div style="margin-bottom:1mm;">• Règlement : <b>${reglement}</b></div>
+                    <div style="margin-bottom:1mm;">• Règlement : <b>${txt(reglement)}</b></div>
                     <div style="margin-bottom:1mm;">• Validité : ${validite} jours (jusqu'au ${dateValidite})</div>
-                    ${entIban ? `<div style="margin-bottom:1mm;">• IBAN : <b>${entIban}</b></div>` : ''}
-                    ${entBic  ? `<div style="margin-bottom:1mm;">• BIC : <b>${entBic}</b></div>` : ''}
+                    ${entIban ? `<div style="margin-bottom:1mm;">• IBAN : <b>${txt(entIban)}</b></div>` : ''}
+                    ${entBic  ? `<div style="margin-bottom:1mm;">• BIC : <b>${txt(entBic)}</b></div>` : ''}
 
                     <!-- Cadre signature -->
                     <div style="margin-top:4mm; border:1px solid #cbd5e1; border-radius:4px; background:#f8fafc; padding:3mm;">
@@ -1734,12 +1786,12 @@ window.fetchClientsDevis = async function() {
         }
         clients.forEach(c => {
             tbody.innerHTML += `<tr>
-                <td class="fw-bold">${c.nom}</td>
-                <td class="small">${c.adresse}</td>
-                <td>${c.email || '-'}</td>
+                <td class="fw-bold">${txt(c.nom)}</td>
+                <td class="small">${txt(c.adresse)}</td>
+                <td>${txt(c.email || '-')}</td>
                 <td class="text-end">
-                    <button class="btn btn-sm text-primary" onclick="editClientDevis('${c.id}')"><i class="bi bi-pencil"></i></button>
-                    <button class="btn btn-sm text-danger" onclick="supprimerClientDevis('${c.id}')"><i class="bi bi-trash"></i></button>
+                    <button class="btn btn-sm text-primary" data-id="${txt(c.id)}" onclick="editClientDevis(this.dataset.id)"><i class="bi bi-pencil"></i></button>
+                    <button class="btn btn-sm text-danger" data-id="${txt(c.id)}" onclick="supprimerClientDevis(this.dataset.id)"><i class="bi bi-trash"></i></button>
                 </td>
             </tr>`;
         });
@@ -1763,7 +1815,7 @@ window.editClientDevis = function(id) {
     document.getElementById('c-email').value = client.email || '';
     document.getElementById('c-adresse').value = client.adresse || '';
     document.getElementById('c-tva').value = client.tva_taux ?? '';
-    document.getElementById('c-port').value = client.frais_port || '';
+    document.getElementById('c-port').value = client.frais_port ?? '';
     document.getElementById('form-client-title').innerText = 'Modifier le Client';
     document.getElementById('form-client-container').style.display = 'block';
 };
@@ -1776,7 +1828,7 @@ window.sauvegarderClientDevis = async function(e) {
         email: document.getElementById('c-email').value,
         adresse: document.getElementById('c-adresse').value,
         tva_taux: lireNombre(document.getElementById('c-tva').value, undefined),
-        frais_port: parseFloat(document.getElementById('c-port').value) || undefined,
+        frais_port: lireNombre(document.getElementById('c-port').value, undefined),
     };
     try {
         const headers = await getDevisAuthHeaders();
@@ -1880,16 +1932,16 @@ window.filtrerHistorique = function() {
     filtered.forEach(d => {
         const badgeColor = d.statut === 'Brouillon' ? 'bg-secondary' : 'bg-success';
         tbody.innerHTML += `<tr>
-            <td class="fw-bold">#${d.numero}</td>
-            <td>${d.date_creation || '-'}</td>
-            <td>${d.client_nom}</td>
+            <td class="fw-bold">#${txt(d.numero)}</td>
+            <td>${txt(d.date_creation || '-')}</td>
+            <td>${txt(d.client_nom)}</td>
             <td class="fw-bold">${(d._ttc||0).toFixed(2)} €</td>
-            <td><span class="badge ${badgeColor}">${d.statut || 'Brouillon'}</span></td>
+            <td><span class="badge ${badgeColor}">${txt(d.statut || 'Brouillon')}</span></td>
             <td class="text-end">
-                <button class="btn btn-sm btn-light text-primary p-1" onclick="editDevisAction('${d.numero}')" title="Éditer"><i class="bi bi-pencil"></i></button>
-                <button class="btn btn-sm btn-light text-dark p-1 ms-1" onclick="voirJSONDevis('${d.numero}')" title="Voir JSON"><i class="bi bi-code-slash"></i></button>
-                <button class="btn btn-sm btn-light text-success p-1 ms-1" onclick="telechargerAncienDevis('${d.numero}')" title="Générer PDF" ${d.statut === 'Brouillon' ? 'disabled' : ''}><i class="bi bi-file-earmark-pdf"></i></button>
-                <button class="btn btn-sm btn-light text-danger p-1 ms-1" onclick="supprimerAncienDevis('${d.numero}')" title="Supprimer"><i class="bi bi-trash"></i></button>
+                <button class="btn btn-sm btn-light text-primary p-1" data-numero="${txt(d.numero)}" onclick="editDevisAction(this.dataset.numero)" title="Éditer"><i class="bi bi-pencil"></i></button>
+                <button class="btn btn-sm btn-light text-dark p-1 ms-1" data-numero="${txt(d.numero)}" onclick="voirJSONDevis(this.dataset.numero)" title="Voir JSON"><i class="bi bi-code-slash"></i></button>
+                <button class="btn btn-sm btn-light text-success p-1 ms-1" data-numero="${txt(d.numero)}" onclick="telechargerAncienDevis(this.dataset.numero)" title="Générer PDF" ${d.statut === 'Brouillon' ? 'disabled' : ''}><i class="bi bi-file-earmark-pdf"></i></button>
+                <button class="btn btn-sm btn-light text-danger p-1 ms-1" data-numero="${txt(d.numero)}" onclick="supprimerAncienDevis(this.dataset.numero)" title="Supprimer"><i class="bi bi-trash"></i></button>
             </td>
         </tr>`;
     });
@@ -1943,8 +1995,8 @@ window.voirJSONDevis = function(numero) {
     const d = devisHistoryList.find(x => x.numero === numero);
     if(!d) return;
     window.Swal.fire({
-        title: `Données du devis #${numero}`,
-        html: `<pre style="text-align:left; background:#f4f4f4; padding:10px; border-radius:5px; font-size:12px; overflow-x:auto;">${JSON.stringify(d, null, 2)}</pre>`,
+        titleText: `Données du devis #${numero}`,
+        html: `<pre style="text-align:left; background:#f4f4f4; padding:10px; border-radius:5px; font-size:12px; overflow-x:auto;">${txt(JSON.stringify(d, null, 2))}</pre>`,
         width: '800px',
         confirmButtonText: 'Fermer',
         confirmButtonColor: '#343a40'
@@ -2008,7 +2060,7 @@ window.fetchConfigDevis = async function() {
 
         // Initialiser les valeurs du devis en cours si vides
         const devisAcompte = document.getElementById('devis-acompte-pct');
-        if (devisAcompte && (!devisAcompte.value || devisAcompte.value === '0')) {
+        if (devisAcompte && !devisAcompte.value) {
             devisAcompte.value = cfg.acompte_defaut_pourcent !== undefined ? cfg.acompte_defaut_pourcent : 30;
         }
         const devisReglement = document.getElementById('devis-reglement');
@@ -2045,9 +2097,9 @@ window.sauvegarderConfigDevis = async function(e) {
         tel_entreprise: document.getElementById('cfg-tel')?.value || '',
         email_entreprise: document.getElementById('cfg-email')?.value || '',
         tva_taux: lireNombre(document.getElementById('cfg-tva')?.value, 20),
-        frais_port_ht: parseFloat(document.getElementById('cfg-port')?.value) || 40,
+        frais_port_ht: lireNombre(document.getElementById('cfg-port')?.value, 40),
         devis_validite_jours: parseInt(document.getElementById('cfg-val')?.value) || 30,
-        acompte_defaut_pourcent: parseFloat(document.getElementById('cfg-acompte')?.value) || 30,
+        acompte_defaut_pourcent: lireNombre(document.getElementById('cfg-acompte')?.value, 30),
         conditions_reglement_defaut: document.getElementById('cfg-reglement')?.value || 'Virement bancaire',
         iban: document.getElementById('cfg-iban')?.value || '',
         bic: document.getElementById('cfg-bic')?.value || '',
@@ -2082,18 +2134,14 @@ window.uploadLogoDevis = async function(input) {
     const file = input.files[0];
     if (!file) return;
     
-    // Prévisualisation immédiate
-    const reader = new FileReader();
-    reader.onload = e => _afficherLogo(e.target.result);
-    reader.readAsDataURL(file);
-    
     // Envoi au serveur
     const formData = new FormData();
-    formData.append('logo', file);
+    formData.append('file', file); // nom attendu par l'API
     try {
         const headers = await getDevisAuthHeaders(false);
         const res = await fetch(`${API_URL}/config/logo`, { method: 'POST', headers, body: formData });
         if (!res.ok) throw new Error();
+        _afficherLogo(URL.createObjectURL(file));
         window.Swal.fire({ icon: 'success', title: 'Logo enregistré', toast: true, position: 'top-end', showConfirmButton: false, timer: 2000 });
         renderPreview(); // Mettre à jour l'aperçu avec le nouveau logo
     } catch(e) {

@@ -265,7 +265,11 @@ def generate_devis_route(
     return Response(
         content=pdf_bytes,
         media_type="application/pdf",
-        headers={"Content-Disposition": f'inline; filename="Devis_{quote.numero}.pdf"'},
+        headers={
+            "Content-Disposition": f'attachment; filename="Devis_{quote.numero}.pdf"',
+            # Permet au site de reprendre le numéro attribué (évite les doublons)
+            "X-Devis-Numero": quote.numero,
+        },
     )
 
 

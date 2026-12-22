@@ -5,7 +5,17 @@ export async function loginWithGoogle() {
     try {
         await signInWithPopup(auth, provider);
     } catch(e) {
-        window.Swal.fire("Erreur", e.message, "error");
+        // Fenêtre remplacée par un second clic : ce n'est pas une panne.
+        if (e.code === 'auth/cancelled-popup-request') return;
+        // La fenêtre peut aussi se fermer seule quand les cookies tiers sont bloqués : le dire.
+        if (e.code === 'auth/popup-closed-by-user') {
+            window.Swal.fire("Connexion interrompue", "La fenêtre Google s'est fermée avant la fin. En navigation privée, autorisez les cookies tiers, puis réessayez.", "info");
+            return;
+        }
+        const message = e.code === 'auth/popup-blocked'
+            ? "Votre navigateur a bloqué la fenêtre Google. Autorisez les fenêtres pop-up pour ce site, puis réessayez."
+            : e.message;
+        window.Swal.fire("Erreur", message, "error");
     }
 }
 
