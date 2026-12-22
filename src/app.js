@@ -1026,6 +1026,56 @@ document.addEventListener("DOMContentLoaded", () => {
 // === LOGIQUE DEVIS (V2) ===
 let devisClients = [];
 
+// Lit un nombre saisi. Contrairement à `|| defaut`, un 0 saisi reste 0.
+function lireNombre(valeur, defaut) {
+    const n = parseFloat(valeur);
+    return Number.isNaN(n) ? defaut : n;
+}
+
+// Protège un devis existant : si le N° affiché appartient à un autre client,
+// demander quoi faire. Renvoie le N° à envoyer ('' = nouveau numéro), ou null si annulé.
+async function confirmerNumeroDevis(numero, clientNom) {
+    if (!numero || numero === 'AUTO') return '';
+
+    const res = await fetch(`${API_URL}/history`, { headers: await getDevisAuthHeaders() });
+    if (!res.ok) throw new Error("Impossible de vérifier le numéro du devis.");
+    const existant = (await res.json()).find(d => d.numero === numero);
+    if (!existant || (existant.client_nom || '').trim() === clientNom) return numero;
+
+    const choix = await window.Swal.fire({
+        title: `Le devis N° ${numero} existe déjà`,
+        text: `Il est au nom de « ${existant.client_nom} ». Que faire pour « ${clientNom} » ?`,
+        icon: 'warning',
+        showDenyButton: true,
+        showCancelButton: true,
+        confirmButtonText: 'Créer un nouveau devis',
+        denyButtonText: 'Remplacer l\'ancien',
+        cancelButtonText: 'Annuler'
+    });
+    if (choix.isConfirmed) {
+        document.getElementById('devis-numero').value = '';
+        return '';
+    }
+    return choix.isDenied ? numero : null;
+}
+
+// Repart d'un formulaire vide, sans numéro.
+window.nouveauDevis = function() {
+    if (!confirm("Vider le formulaire pour commencer un nouveau devis ?")) return;
+    ['devis-numero', 'devis-client-select', 'devis-client-nom', 'devis-client-adresse',
+     'devis-client-email', 'devis-tva', 'devis-port'].forEach(id => {
+        document.getElementById(id).value = '';
+    });
+    document.getElementById('devis-remise-globale').value = 0;
+    document.getElementById('devis-acompte-pct').value = 0;
+    document.getElementById('devis-validite-jours').value = 30;
+    document.getElementById('devis-reglement').selectedIndex = 0;
+    document.getElementById('devis-statut-finalise').checked = false;
+    document.getElementById('devis-articles-body').innerHTML = '';
+    ajouterLigneDevis();
+    initNouveauDevis(); // recharge la TVA et le port par défaut
+};
+
 async function getDevisAuthHeaders(includeJson = true) {
     const headers = {};
     if (includeJson) {
@@ -1097,7 +1147,7 @@ window.initNouveauDevis = async function() {
         });
         
         // Set default values if empty
-        if(!document.getElementById('devis-tva').value) document.getElementById('devis-tva').value = config.tva_taux || 20;
+        if(!document.getElementById('devis-tva').value) document.getElementById('devis-tva').value = config.tva_taux ?? 20;
         if(!document.getElementById('devis-port').value) document.getElementById('devis-port').value = config.frais_port_ht || 40;
         
         if(document.getElementById('devis-articles-body').children.length === 0) {
@@ -1123,7 +1173,7 @@ window.chargerClientDevis = function() {
         document.getElementById('devis-client-nom').value = client.nom || '';
         document.getElementById('devis-client-adresse').value = client.adresse || '';
         document.getElementById('devis-client-email').value = client.email || '';
-        if(client.tva_taux) document.getElementById('devis-tva').value = client.tva_taux;
+        if(client.tva_taux != null) document.getElementById('devis-tva').value = client.tva_taux;
         if(client.frais_port) document.getElementById('devis-port').value = client.frais_port;
         calculerSousTotalDevis();
     }
@@ -1498,7 +1548,7 @@ window.getFormData = function() {
     const nom = document.getElementById('devis-client-nom')?.value.trim() || '';
     const adresse = document.getElementById('devis-client-adresse')?.value.trim() || '';
     const email = document.getElementById('devis-client-email')?.value.trim() || '';
-    const tva = parseFloat(document.getElementById('devis-tva')?.value) || 20;
+    const tva = lireNombre(document.getElementById('devis-tva')?.value, 20);
     const port = parseFloat(document.getElementById('devis-port')?.value) || 0;
     const numero = document.getElementById('devis-numero')?.value.trim() || '';
     const remiseGlobale = parseFloat(document.getElementById('devis-remise-globale')?.value) || 0;
@@ -1552,6 +1602,8 @@ window.sauvegarderBrouillon = async function() {
     const statut = document.getElementById('devis-statut-finalise').checked ? 'Finalisé' : 'Brouillon';
     
     try {
+        const numero = await confirmerNumeroDevis(data.numero, data.nom);
+        if (numero === null) return; // annulé : le bouton est rétabli par finally
         const headers = await getDevisAuthHeaders();
         const response = await fetch(`${API_URL}/devis/save`, {
             method: 'POST',
@@ -1566,7 +1618,7 @@ window.sauvegarderBrouillon = async function() {
                 acompte_pourcent: data.acompte_pourcent,
                 conditions_reglement: data.conditions_reglement,
                 delai_validite_jours: data.delai_validite_jours,
-                numero: data.numero !== 'AUTO' ? data.numero : '',
+                numero: numero,
                 articles: data.articles,
                 statut: statut
             })
@@ -1607,6 +1659,8 @@ window.genererDevis = async function() {
     const statut = document.getElementById('devis-statut-finalise').checked ? 'Finalisé' : 'Brouillon';
 
     try {
+        const numero = await confirmerNumeroDevis(data.numero, data.nom);
+        if (numero === null) return; // annulé : le bouton est rétabli par finally
         const headers = await getDevisAuthHeaders();
         const response = await fetch(`${API_URL}/devis`, {
             method: 'POST',
@@ -1621,7 +1675,7 @@ window.genererDevis = async function() {
                 acompte_pourcent: data.acompte_pourcent,
                 conditions_reglement: data.conditions_reglement,
                 delai_validite_jours: data.delai_validite_jours,
-                numero: data.numero !== 'AUTO' ? data.numero : '',
+                numero: numero,
                 articles: data.articles,
                 statut: statut
             })
@@ -1708,7 +1762,7 @@ window.editClientDevis = function(id) {
     document.getElementById('c-nom').value = client.nom || '';
     document.getElementById('c-email').value = client.email || '';
     document.getElementById('c-adresse').value = client.adresse || '';
-    document.getElementById('c-tva').value = client.tva_taux || '';
+    document.getElementById('c-tva').value = client.tva_taux ?? '';
     document.getElementById('c-port').value = client.frais_port || '';
     document.getElementById('form-client-title').innerText = 'Modifier le Client';
     document.getElementById('form-client-container').style.display = 'block';
@@ -1721,7 +1775,7 @@ window.sauvegarderClientDevis = async function(e) {
         nom: document.getElementById('c-nom').value,
         email: document.getElementById('c-email').value,
         adresse: document.getElementById('c-adresse').value,
-        tva_taux: parseFloat(document.getElementById('c-tva').value) || undefined,
+        tva_taux: lireNombre(document.getElementById('c-tva').value, undefined),
         frais_port: parseFloat(document.getElementById('c-port').value) || undefined,
     };
     try {
@@ -1990,7 +2044,7 @@ window.sauvegarderConfigDevis = async function(e) {
         adresse_entreprise: document.getElementById('cfg-adresse')?.value || '',
         tel_entreprise: document.getElementById('cfg-tel')?.value || '',
         email_entreprise: document.getElementById('cfg-email')?.value || '',
-        tva_taux: parseFloat(document.getElementById('cfg-tva')?.value) || 20,
+        tva_taux: lireNombre(document.getElementById('cfg-tva')?.value, 20),
         frais_port_ht: parseFloat(document.getElementById('cfg-port')?.value) || 40,
         devis_validite_jours: parseInt(document.getElementById('cfg-val')?.value) || 30,
         acompte_defaut_pourcent: parseFloat(document.getElementById('cfg-acompte')?.value) || 30,
