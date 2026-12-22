@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ProRessources - Plateforme Pro</title>
     
-    <link rel="icon" href="logo.png" type="image/png">
+    <link rel="icon" href="assets/img/logo.png" type="image/png">
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
@@ -14,23 +14,12 @@
     
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0f172a">
-    <link rel="apple-touch-icon" href="logo.png">
-    <meta name="google-adsense-account" content="ca-pub-3444819884847108">
+    <link rel="apple-touch-icon" href="assets/img/logo.png">
+
     <script>
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('/sw.js');
     }
-    </script>
-
-    
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-DBD7FGE1NV"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-    
-      gtag('config', 'G-DBD7FGE1NV');
     </script>
 
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3444819884847108" crossorigin="anonymous"></script>
@@ -52,8 +41,9 @@
         .form-control-custom, .form-select-custom { border-radius: 10px; padding: 12px; border: 1px solid #e2e8f0; }
         
         /* TABLEAU */
+        .table-custom { border-collapse: collapse !important; width: 100%; }
         .table-custom th { background-color: var(--primary); color: white; font-weight: 600; text-transform: uppercase; font-size: 0.75rem; padding: 16px; border-bottom: 1px solid #e2e8f0; }
-        .table-custom td { vertical-align: middle; padding: 16px; background: white; border-bottom: 1px solid #f1f5f9; }
+        .table-custom td { vertical-align: middle; padding: 16px; background: white; border-bottom: 1px solid #e5e7eb !important; }
         .table-row-hover:hover td { background-color: #fff7ed; }
         
         .clickable-header { cursor: pointer; transition: background 0.2s; }
@@ -68,7 +58,8 @@
         .badge-soft { padding: 6px 12px; border-radius: 99px; font-size: 0.75em; font-weight: 600; }
         .badge-purple { background: #F3E8FF; color: #7E22CE; } .badge-blue { background: #E0F2FE; color: #0369A1; }
         .badge-orange { background: #FFEDD5; color: #C2410C; } .badge-green { background: #DCFCE7; color: #15803D; }
-        .badge-gray { background: #F1F5F9; color: #475569; }
+        .badge-teal { background: #CCFBF1; color: #0F766E; } .badge-amber { background: #FEF3C7; color: #B45309; }
+        .badge-pink { background: #FCE7F3; color: #BE185D; } .badge-gray { background: #F1F5F9; color: #475569; }
 
         .btn-visit { background-color: var(--accent); color: white; border: none; border-radius: 8px; padding: 8px 16px; font-weight: 600; transition: all 0.2s; }
         .btn-visit:hover { background-color: #ea580c; color: white; transform: translateY(-1px); }
@@ -128,6 +119,7 @@
                 <ul class="navbar-nav me-auto ms-3">
                     <li class="nav-item"><a class="nav-link active" href="#" id="btn-annuaire" onclick="changerOnglet('annuaire')">Annuaire</a></li>
                     <li class="nav-item"><a class="nav-link" href="#" id="btn-outils" onclick="changerOnglet('outils')"><i class="bi bi-tools me-1"></i> Outils</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" id="btn-devis" onclick="changerOnglet('devis')"><i class="bi bi-file-earmark-pdf-fill me-1"></i> Devis</a></li>
                     <li class="nav-item" id="nav-biblio-li" style="display: none;"><a class="nav-link" href="#" id="btn-biblio" onclick="changerOnglet('biblio')">Bibliothèque 3D</a></li>
                     <li class="nav-item" id="nav-favoris-li" style="display: none;"><a class="nav-link" href="#" id="btn-favoris" onclick="changerOnglet('favoris')"><i class="bi bi-star-fill text-warning me-1"></i> Favoris</a></li>
                     <li class="nav-item" id="nav-admin" style="display: none;"><a class="nav-link text-danger fw-bold" href="#" id="btn-admin" onclick="changerOnglet('admin')"><i class="bi bi-shield-lock-fill me-1"></i> ADMIN</a></li>
@@ -149,22 +141,49 @@
     <div class="container py-4" style="flex: 1;">
         
         <div id="section-annuaire" class="fade-in">
-            <div class="mb-4"><h2 class="fw-bold mb-1">Annuaire Fournisseurs</h2></div>
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold mb-1">Annuaire Fournisseurs</h2>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="button" id="btnMesPropositions" class="btn btn-outline-primary btn-sm px-3 py-2 fw-bold d-flex align-items-center gap-2 shadow-sm" onclick="ouvrirModalMesPropositions()">
+                        <i class="bi bi-card-checklist"></i>
+                        <span>Mes propositions</span>
+                    </button>
+                    <button type="button" id="btnProposerFournisseur" class="btn btn-primary btn-sm px-3 py-2 fw-bold d-flex align-items-center gap-2 shadow-sm" onclick="ouvrirModalProposerFournisseur()">
+                        <i class="bi bi-plus-circle-fill"></i>
+                        <span>Proposer un fournisseur</span>
+                    </button>
+                </div>
+            </div>
             <div class="row mb-4">
                 <div class="col-md-3"><div class="card-custom d-flex align-items-center p-3"><div class="rounded-circle bg-light p-3 me-3 text-primary"><i class="bi bi-people-fill fs-4"></i></div><div><h3 class="m-0 fw-bold" id="stat-f-total">0</h3><small class="text-muted">Fournisseurs</small></div></div></div>
                 <div class="col-md-3"><div class="card-custom d-flex align-items-center p-3"><div class="rounded-circle bg-light p-3 me-3 text-success"><i class="bi bi-tags-fill fs-4"></i></div><div><h3 class="m-0 fw-bold" id="stat-f-cat">0</h3><small class="text-muted">Catégories</small></div></div></div>
             </div>
             <div class="card-custom mb-4 p-3">
-                <div class="row g-2">
-                    <div class="col-md-8"><div class="input-group"><span class="input-group-text bg-white border-end-0 ps-3"><i class="bi bi-search text-muted"></i></span><input type="text" id="searchInput" class="form-control form-control-custom border-start-0" placeholder="Rechercher..."></div></div>
-                    <div class="col-md-4"><select id="typeFilter" class="form-select form-select-custom"><option value="">Toutes catégories</option><option value="Quincaillerie">Quincaillerie</option><option value="Bois">Bois</option><option value="Électricité">Électricité</option><option value="Isolation">Isolation</option><option value="Métal">Métal</option></select></div>
+                <div class="row g-2 align-items-center">
+                    <div class="col-md-6 col-lg-7">
+                        <div class="input-group position-relative">
+                            <span class="input-group-text bg-white border-end-0 ps-3"><i class="bi bi-search text-muted"></i></span>
+                            <input type="text" id="searchInput" class="form-control form-control-custom border-start-0 pe-5" placeholder="Rechercher (nom, description, produit...)">
+                            <button type="button" id="btnClearSearch" class="btn position-absolute end-0 top-50 translate-middle-y me-2 text-muted p-0 border-0" style="display: none; z-index: 5;" onclick="clearSearchInput()" title="Effacer la recherche"><i class="bi bi-x-circle-fill fs-5"></i></button>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-lg-3">
+                        <select id="typeFilter" class="form-select form-select-custom"><option value="">Toutes catégories</option></select>
+                    </div>
+                    <div class="col-md-3 col-lg-2">
+                        <button type="button" id="btnToggleFavorites" class="btn btn-outline-warning w-100 form-control-custom text-dark d-flex align-items-center justify-content-center gap-1" onclick="toggleFilterFavorites()" title="Afficher uniquement mes favoris">
+                            <i class="bi bi-star me-1" id="iconFilterFavorites"></i><span>Favoris</span>
+                        </button>
+                    </div>
                 </div>
             </div>
             <div class="card-custom p-0 overflow-hidden">
                 <div id="loader-annuaire" class="text-center py-5"><div class="loading-spinner"></div><p class="text-muted">Chargement...</p></div>
                 <div class="table-responsive">
                     <table class="table table-custom table-hover m-0" id="table-annuaire-wrap" style="display:none;">
-                        <thead><tr><th class="ps-4 clickable-header" onclick="trier('nom')">Fournisseur <i class="bi bi-sort-alpha-down ms-1"></i></th><th class="clickable-header" onclick="trier('categorie')">Catégorie <i class="bi bi-filter ms-1"></i></th><th>Description</th><th>Produit</th><th class="text-end pe-4">Action</th></tr></thead>
+                        <thead><tr><th class="ps-4 clickable-header" onclick="trier('nom')">Fournisseur <i class="bi bi-sort-alpha-down ms-1"></i></th><th class="clickable-header" onclick="trier('categorie')">Catégorie <i class="bi bi-filter ms-1"></i></th><th class="clickable-header" onclick="trier('desc')">Description <i class="bi bi-arrow-down-up ms-1"></i></th><th class="clickable-header" onclick="trier('produit')">Produit <i class="bi bi-arrow-down-up ms-1"></i></th><th class="text-end pe-4">Action</th></tr></thead>
                         <tbody id="tableBody"></tbody>
                     </table>
                 </div>
@@ -328,6 +347,365 @@
 
             </div> </div>
 
+        <div id="section-devis" class="fade-in" style="display: none;">
+            <!-- Auth Wall pour l'espace Devis -->
+            <div id="devis-auth-wall" class="card-custom text-center py-5 mb-4 border-0 shadow-sm" style="background: linear-gradient(135deg, #fff 0%, #f1f5f9 100%); border-radius: 1rem;">
+                <div class="mb-3">
+                    <i class="bi bi-file-earmark-lock-fill text-warning" style="font-size: 3.5rem;"></i>
+                </div>
+                <h3 class="fw-bold mb-2">Espace Devis Professionnel</h3>
+                <p class="text-muted mx-auto mb-4" style="max-width: 520px;">
+                    Connectez-vous avec votre compte Google pour accéder à votre espace dédié : création et chiffrage de devis, gestion de vos clients, numérotation automatique et paramètres d'entreprise personnalisés.
+                </p>
+                <button onclick="loginWithGoogle()" class="btn btn-dark btn-lg px-5 shadow-sm rounded-pill fw-bold">
+                    <i class="bi bi-google me-2"></i> Connexion avec Google
+                </button>
+            </div>
+
+            <!-- Contenu principal du module Devis (affiché uniquement si connecté) -->
+            <div id="devis-main-content" style="display: none;">
+                <div class="d-flex bg-white rounded shadow-sm border overflow-hidden" style="min-height: 80vh;">
+                    <!-- Sidebar Devis -->
+                <div class="bg-dark text-white p-4" style="width: 260px;">
+                    <h5 class="fw-bold mb-4 text-warning"><i class="bi bi-file-earmark-pdf-fill me-2"></i>Devis Pro</h5>
+                    <ul class="nav flex-column nav-pills gap-2" id="devis-sidebar-nav">
+                        <li class="nav-item">
+                            <a class="nav-link text-white active" href="#" onclick="showDevisTab('nouveau', this)"><i class="bi bi-plus-circle me-2"></i>Nouveau devis</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="#" onclick="showDevisTab('clients', this)"><i class="bi bi-people me-2"></i>Clients</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="#" onclick="showDevisTab('historique', this)"><i class="bi bi-clock-history me-2"></i>Historique</a>
+                        </li>
+                        <li class="nav-item mt-4">
+                            <a class="nav-link text-white-50" href="#" onclick="showDevisTab('config', this)"><i class="bi bi-gear me-2"></i>Configuration</a>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Contenu Devis -->
+                <div class="p-4" style="flex: 1; overflow-y: auto; background-color: var(--bg-light);">
+                    
+                    <!-- ONGLET: NOUVEAU DEVIS -->
+                    <div id="devis-tab-nouveau" class="fade-in">
+                        <div class="mb-4 d-flex justify-content-between align-items-center">
+                            <div><h3 class="fw-bold m-0">Nouveau Devis</h3><p class="text-muted m-0">Générez un devis professionnel.</p></div>
+                            <div class="d-flex align-items-center">
+                                <span class="me-2 fw-bold text-muted">N°</span>
+                                <input type="text" id="devis-numero" class="form-control form-control-sm text-center fw-bold" style="width: 100px;" placeholder="AUTO">
+                            </div>
+                        </div>
+                        
+                        <!-- Section 1 : Infos Client -->
+                        <div class="card-custom mb-4 p-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="fw-bold m-0"><i class="bi bi-person-lines-fill text-primary me-2"></i>1. Informations Client</h5>
+                                <div style="width: 300px;">
+                                    <select id="devis-client-select" class="form-select form-select-sm bg-light" onchange="chargerClientDevis()">
+                                        <option value="">— Charger depuis l'annuaire —</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="small text-muted">Nom *</label>
+                                    <input type="text" id="devis-client-nom" class="form-control form-control-sm" required oninput="renderPreview()">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="small text-muted">Adresse *</label>
+                                    <textarea id="devis-client-adresse" class="form-control form-control-sm" rows="1" required oninput="renderPreview()"></textarea>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="small text-muted">Email</label>
+                                    <input type="email" id="devis-client-email" class="form-control form-control-sm" oninput="renderPreview()">
+                                </div>
+                                <div class="col-md-4 mt-2">
+                                    <label class="small text-muted">TVA (%)</label>
+                                    <input type="number" id="devis-tva" class="form-control form-control-sm" step="0.1" oninput="calculerSousTotalDevis()">
+                                </div>
+                                <div class="col-md-4 mt-2">
+                                    <label class="small text-muted">Frais Port (€)</label>
+                                    <input type="number" id="devis-port" class="form-control form-control-sm" step="1" oninput="calculerSousTotalDevis()">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row g-4 mb-4">
+                            <!-- Articles -->
+                            <div class="col-md-5">
+                                <div class="card-custom h-100 p-4 d-flex flex-column">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <h5 class="fw-bold m-0"><i class="bi bi-cart-fill text-success me-2"></i>2. Lignes du Devis</h5>
+                                        <button class="btn btn-outline-dark btn-sm fw-bold" onclick="ajouterLigneDevis()"><i class="bi bi-plus-lg me-1"></i> Ajouter</button>
+                                    </div>
+                                    
+                                    <div class="table-responsive mb-3" style="flex:1;">
+                                        <table class="table table-sm m-0 align-middle">
+                                            <thead>
+                                                <tr class="text-muted small">
+                                                    <th style="width: 14%">Réf.</th>
+                                                    <th style="width: 30%">Description</th>
+                                                    <th style="width: 12%">Unité</th>
+                                                    <th style="width: 14%">PU HT (€)</th>
+                                                    <th style="width: 11%">Qté</th>
+                                                    <th style="width: 10%">Rem(%)</th>
+                                                    <th style="width: 9%" class="text-end">Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="devis-articles-body">
+                                                <!-- Lignes ajoutées via JS -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <!-- Options commerciales : Remise globale, Acompte, Règlement, Validité -->
+                                    <div class="p-3 bg-light rounded mb-3 border">
+                                        <div class="fw-bold small text-dark mb-2"><i class="bi bi-sliders me-1 text-primary"></i> Conditions commerciales</div>
+                                        <div class="row g-2">
+                                            <div class="col-6">
+                                                <label class="small text-muted" style="font-size:0.75rem;">Remise globale (%)</label>
+                                                <input type="number" id="devis-remise-globale" class="form-control form-control-sm" min="0" max="100" step="0.5" value="0" placeholder="0" oninput="calculerSousTotalDevis()">
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="small text-muted" style="font-size:0.75rem;">Acompte demandé (%)</label>
+                                                <input type="number" id="devis-acompte-pct" class="form-control form-control-sm" min="0" max="100" step="5" value="0" placeholder="0" oninput="calculerSousTotalDevis()">
+                                            </div>
+                                            <div class="col-7">
+                                                <label class="small text-muted" style="font-size:0.75rem;">Règlement</label>
+                                                <select id="devis-reglement" class="form-select form-select-sm" onchange="renderPreview()">
+                                                    <option value="Comptant à réception">Comptant à réception</option>
+                                                    <option value="Virement bancaire">Virement bancaire</option>
+                                                    <option value="30 jours net">30 jours net</option>
+                                                    <option value="30 jours fin de mois">30 jours fin de mois</option>
+                                                    <option value="Chèque à réception">Chèque à réception</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-5">
+                                                <label class="small text-muted" style="font-size:0.75rem;">Validité (jours)</label>
+                                                <input type="number" id="devis-validite-jours" class="form-control form-control-sm" min="1" step="1" value="30" oninput="renderPreview()">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="p-3 bg-light rounded text-end border">
+                                        <div id="devis-brut-row" class="d-flex justify-content-between text-muted small mb-1" style="display:none !important;"><span>Marchandises Brut HT :</span><span id="devis-brut-display">0.00 €</span></div>
+                                        <div id="devis-remises-row" class="d-flex justify-content-between text-danger small mb-1" style="display:none !important;"><span>Remises déduites :</span><span id="devis-remises-display">-0.00 €</span></div>
+                                        <div class="d-flex justify-content-between text-muted small mb-1"><span>Marchandises Net HT :</span><span id="devis-ht-display">0.00 €</span></div>
+                                        <div class="d-flex justify-content-between text-muted small mb-1"><span>Frais de Port HT :</span><span id="devis-port-display">0.00 €</span></div>
+                                        <div class="d-flex justify-content-between text-muted small mb-1"><span>Total Général HT :</span><span id="devis-total-ht-display">0.00 €</span></div>
+                                        <div class="d-flex justify-content-between text-muted small mb-2"><span>TVA :</span><span id="devis-tva-display">0.00 €</span></div>
+                                        <div class="d-flex justify-content-between fw-bold fs-5 text-primary border-top pt-2"><span>TOTAL TTC :</span><span id="devis-ttc-display">0.00 €</span></div>
+                                        <div id="devis-acompte-row" class="d-flex justify-content-between text-warning-emphasis small mt-2 pt-2 border-top" style="display:none !important;"><span>Acompte à verser :</span><span id="devis-acompte-display" class="fw-bold">0.00 €</span></div>
+                                        <div id="devis-solde-row" class="d-flex justify-content-between fw-bold text-dark small pt-1" style="display:none !important;"><span>Solde restant dû :</span><span id="devis-solde-display" class="text-success fs-6">0.00 €</span></div>
+                                    </div>
+                                    
+                                    <div class="mt-3 p-2 bg-white border rounded d-flex align-items-center mb-3">
+                                        <div class="form-check form-switch m-0 ms-2">
+                                            <input class="form-check-input" type="checkbox" id="devis-statut-finalise">
+                                            <label class="form-check-label small fw-bold" for="devis-statut-finalise">Marquer comme Finalisé</label>
+                                        </div>
+                                        <small class="text-muted ms-auto fst-italic" style="font-size:0.7rem;">(Pour les stats)</small>
+                                    </div>
+                                    
+                                    <div class="d-flex flex-column gap-2">
+                                        <button type="button" class="btn btn-secondary w-100 fw-bold" id="btn-save-brouillon" onclick="sauvegarderBrouillon()">
+                                            <i class="bi bi-save me-2"></i> Sauvegarder
+                                        </button>
+                                        <button type="button" class="btn btn-dark w-100 fw-bold" id="btn-generer-devis" onclick="genererDevis()">
+                                            <i class="bi bi-file-earmark-pdf me-2"></i> Générer le PDF
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Aperçu Live -->
+                            <div class="col-md-7">
+                                <div class="card-custom h-100 p-0 overflow-hidden bg-light d-flex flex-column" style="border: 1px solid #ccc; max-height: 800px;">
+                                    <div class="w-100 p-2 bg-secondary text-white text-center small fw-bold" style="z-index: 10;"><i class="bi bi-eye me-2"></i>Aperçu en Direct</div>
+                                    <div class="d-flex justify-content-start" style="overflow-y: auto; flex: 1; padding: 12px;">
+                                        <div id="live-preview-container" style="width: 100%; overflow: hidden; position: relative;">
+                                            <!-- Injecté par JS renderPreview() -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- ONGLET: CLIENTS -->
+                    <div id="devis-tab-clients" class="fade-in" style="display: none;">
+                        <div class="mb-4 d-flex justify-content-between align-items-center">
+                            <div><h3 class="fw-bold m-0">Annuaire Clients</h3><p class="text-muted m-0">Gérez vos clients pour les devis.</p></div>
+                            <button class="btn btn-dark btn-sm" onclick="showFormClient()"><i class="bi bi-person-plus me-1"></i> Nouveau</button>
+                        </div>
+                        
+                        <!-- Form Client -->
+                        <div id="form-client-container" class="card-custom p-4 mb-4" style="display: none; border-top: 4px solid var(--accent);">
+                            <h5 class="fw-bold mb-3" id="form-client-title">Ajouter un Client</h5>
+                            <form id="form-client" onsubmit="sauvegarderClientDevis(event)">
+                                <input type="hidden" id="c-id">
+                                <div class="row g-3">
+                                    <div class="col-md-6"><label class="small">Nom *</label><input type="text" id="c-nom" class="form-control form-control-sm" required></div>
+                                    <div class="col-md-6"><label class="small">Email</label><input type="email" id="c-email" class="form-control form-control-sm"></div>
+                                    <div class="col-12"><label class="small">Adresse *</label><textarea id="c-adresse" class="form-control form-control-sm" rows="2" required></textarea></div>
+                                    <div class="col-md-6"><label class="small">TVA par défaut (%)</label><input type="number" id="c-tva" class="form-control form-control-sm" step="0.1"></div>
+                                    <div class="col-md-6"><label class="small">Frais de port par défaut (€)</label><input type="number" id="c-port" class="form-control form-control-sm" step="1"></div>
+                                    <div class="col-12 text-end mt-3">
+                                        <button type="button" class="btn btn-light btn-sm me-2" onclick="document.getElementById('form-client-container').style.display='none'">Annuler</button>
+                                        <button type="submit" class="btn btn-dark btn-sm">Enregistrer</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <div class="card-custom p-0 overflow-hidden">
+                            <table class="table table-hover m-0">
+                                <thead class="table-light text-muted small"><tr><th>Nom</th><th>Adresse</th><th>Email</th><th class="text-end">Actions</th></tr></thead>
+                                <tbody id="tbody-clients"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- ONGLET: HISTORIQUE -->
+                    <div id="devis-tab-historique" class="fade-in" style="display: none;">
+                        <div class="mb-4 d-flex justify-content-between align-items-end">
+                            <div>
+                                <h3 class="fw-bold m-0">Historique des Devis</h3>
+                                <p class="text-muted m-0">Consultez, filtrez et téléchargez les devis émis.</p>
+                            </div>
+                        </div>
+
+                        <!-- Cartes de statistiques -->
+                        <div class="row g-4 mb-4">
+                            <div class="col-md-4">
+                                <div class="card-custom p-3 d-flex align-items-center">
+                                    <div class="rounded-circle bg-primary bg-opacity-10 p-3 me-3 text-primary"><i class="bi bi-file-earmark-text fs-4"></i></div>
+                                    <div>
+                                        <p class="text-muted small mb-0">Devis enregistrés</p>
+                                        <h4 class="fw-bold m-0" id="stat-count-devis">0</h4>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card-custom p-3 d-flex align-items-center">
+                                    <div class="rounded-circle bg-success bg-opacity-10 p-3 me-3 text-success"><i class="bi bi-currency-euro fs-4"></i></div>
+                                    <div>
+                                        <p class="text-muted small mb-0">CA TTC total (estimé)</p>
+                                        <h4 class="fw-bold m-0" id="stat-ca-devis">0.00 €</h4>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card-custom p-3 d-flex align-items-center">
+                                    <div class="rounded-circle bg-warning bg-opacity-10 p-3 me-3 text-warning"><i class="bi bi-calendar-check fs-4"></i></div>
+                                    <div>
+                                        <p class="text-muted small mb-0">Dernier devis</p>
+                                        <h4 class="fw-bold m-0" id="stat-last-devis">-</h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Filtres -->
+                        <div class="card-custom p-3 mb-4 d-flex gap-3 align-items-center bg-light">
+                            <div style="flex: 1;">
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                                    <input type="text" id="hist-search" class="form-control" placeholder="Rechercher par nom de client..." oninput="filtrerHistorique()">
+                                </div>
+                            </div>
+                            <div style="width: 200px;">
+                                <select id="hist-status" class="form-select form-select-sm" onchange="filtrerHistorique()">
+                                    <option value="ALL">Tous les statuts</option>
+                                    <option value="Finalisé">Finalisés</option>
+                                    <option value="Brouillon">Brouillons</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="card-custom p-0 overflow-hidden">
+                            <table class="table table-hover m-0">
+                                <thead class="table-light text-muted small"><tr><th>N° Devis</th><th>Date</th><th>Client</th><th>Total TTC</th><th>Statut</th><th class="text-end">Actions</th></tr></thead>
+                                <tbody id="tbody-historique"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- ONGLET: CONFIGURATION -->
+                    <div id="devis-tab-config" class="fade-in" style="display: none;">
+                        <div class="mb-4">
+                            <h3 class="fw-bold m-0">Configuration</h3>
+                            <p class="text-muted m-0">Paramètres par défaut de l'entreprise pour les devis.</p>
+                        </div>
+                        <div class="card-custom p-4 border-top border-4 border-secondary">
+                            <form id="form-config" onsubmit="sauvegarderConfigDevis(event)">
+                                <div class="row g-4">
+                                    <div class="col-md-6">
+                                        <h6 class="fw-bold text-primary mb-3">Informations de l'entreprise</h6>
+                                        <div class="mb-2"><label class="small">Nom de l'entreprise</label><input type="text" id="cfg-nom" class="form-control form-control-sm"></div>
+                                        <div class="mb-2"><label class="small">Adresse</label><textarea id="cfg-adresse" class="form-control form-control-sm" rows="2"></textarea></div>
+                                        <div class="mb-2"><label class="small">Téléphone</label><input type="text" id="cfg-tel" class="form-control form-control-sm"></div>
+                                        <div class="mb-2"><label class="small">Email</label><input type="email" id="cfg-email" class="form-control form-control-sm"></div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h6 class="fw-bold text-success mb-3">Paramètres par défaut</h6>
+                                        <div class="row g-2 mb-2">
+                                            <div class="col"><label class="small">TVA (%)</label><input type="number" id="cfg-tva" class="form-control form-control-sm" step="0.1"></div>
+                                            <div class="col"><label class="small">Port (€)</label><input type="number" id="cfg-port" class="form-control form-control-sm" step="1"></div>
+                                        </div>
+                                        <div class="row g-2 mb-2">
+                                            <div class="col-6"><label class="small">Acompte par défaut (%)</label><input type="number" id="cfg-acompte" class="form-control form-control-sm" step="5" placeholder="30"></div>
+                                            <div class="col-6"><label class="small">Validité (jours)</label><input type="number" id="cfg-val" class="form-control form-control-sm" step="1"></div>
+                                        </div>
+                                        <div class="mb-2"><label class="small">Règlement par défaut</label><input type="text" id="cfg-reglement" class="form-control form-control-sm" placeholder="Ex: Virement bancaire"></div>
+                                        <div class="row g-2 mb-2">
+                                            <div class="col-8"><label class="small">IBAN</label><input type="text" id="cfg-iban" class="form-control form-control-sm" placeholder="FR76 ..."></div>
+                                            <div class="col-4"><label class="small">BIC / SWIFT</label><input type="text" id="cfg-bic" class="form-control form-control-sm" placeholder="BNPAFR..."></div>
+                                        </div>
+                                        <div class="mb-2"><label class="small">Pied de page (optionnel)</label><textarea id="cfg-pied" class="form-control form-control-sm" rows="2" placeholder="Ex: SIRET 123 456..."></textarea></div>
+                                        <div class="mb-2"><label class="small">Mentions Légales (optionnel)</label><textarea id="cfg-mentions" class="form-control form-control-sm" rows="2"></textarea></div>
+                                    </div>
+                                </div>
+                                <div class="text-end mt-4">
+                                    <button type="submit" class="btn btn-dark px-4 fw-bold">Enregistrer la configuration</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Section Logo -->
+                        <div class="card-custom p-4 mt-4">
+                            <h6 class="fw-bold mb-1"><i class="bi bi-image me-2 text-info"></i>Logo de l'entreprise</h6>
+                            <p class="text-muted small mb-3">Format PNG ou JPG recommandé. Taille max : 2 Mo. Le logo apparaîtra en haut à gauche de chaque devis.</p>
+                            <div class="d-flex gap-4 align-items-center">
+                                <div class="flex-grow-1">
+                                    <input type="file" id="logo-upload-input" accept="image/png,image/jpeg,image/jpg,image/webp" class="d-none" onchange="uploadLogoDevis(this)">
+                                    <div id="logo-drop-zone"
+                                         onclick="document.getElementById('logo-upload-input').click()"
+                                         ondragover="event.preventDefault(); this.classList.add('border-primary');"
+                                         ondragleave="this.classList.remove('border-primary');"
+                                         ondrop="event.preventDefault(); this.classList.remove('border-primary'); uploadLogoDevis({files: event.dataTransfer.files});"
+                                         class="border border-2 border-dashed rounded p-4 text-center text-muted"
+                                         style="cursor:pointer; border-style:dashed !important; transition: border-color 0.2s;">
+                                        <i class="bi bi-cloud-upload fs-3 mb-2 d-block text-secondary"></i>
+                                        <span class="fw-bold">Glissez votre logo ici</span><br>
+                                        <small>ou cliquez pour parcourir • PNG, JPG, WEBP</small>
+                                    </div>
+                                </div>
+                                <div id="logo-preview-box" class="border rounded-3 d-flex align-items-center justify-content-center text-muted" style="width: 200px; height: 100px; background: #f8f9fa; flex-shrink: 0; overflow:hidden;">
+                                    <span id="logo-preview-text" class="small text-center px-2">Aucun logo enregistré</span>
+                                    <img id="logo-preview-img" src="" alt="Logo" style="max-width: 190px; max-height: 90px; display: none; object-fit: contain;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+            </div>
+        </div>
+
         <div id="section-biblio" class="fade-in" style="display: none;">
             <div class="mb-4"><h2 class="fw-bold mb-1">Bibliothèque Technique</h2><p class="text-muted">Modèles 3D et plans.</p></div>
             <div class="row mb-4"><div class="col-md-3"><div class="card-custom d-flex align-items-center p-3"><div class="rounded-circle bg-light p-3 me-3 text-warning"><i class="bi bi-box-fill fs-4"></i></div><div><h3 class="m-0 fw-bold" id="stat-b-total">0</h3><small class="text-muted">Fichiers</small></div></div></div></div>
@@ -353,12 +731,64 @@
 
         <div id="section-admin" class="fade-in" style="display: none;">
             <div class="d-flex justify-content-between align-items-center mb-4"><h2 class="fw-bold text-danger">Administration</h2><button onclick="resetAdminForms()" class="btn btn-outline-secondary btn-sm">Reset</button></div>
+
+            <!-- File de modération : Propositions de fournisseurs en attente -->
+            <div class="card-custom border-top border-4 border-warning mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-clock-history text-warning fs-4"></i>
+                        <h5 class="fw-bold m-0">Propositions de fournisseurs en attente</h5>
+                        <span id="badge-propositions-count" class="badge rounded-pill bg-warning text-dark px-2">0</span>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle m-0">
+                        <thead class="table-light small text-muted">
+                            <tr>
+                                <th class="ps-3">Fournisseur</th>
+                                <th>Catégorie</th>
+                                <th>Produits</th>
+                                <th>Description</th>
+                                <th>Lien</th>
+                                <th>Proposé par</th>
+                                <th class="text-end pe-3">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyPropositionsEnAttente">
+                            <tr>
+                                <td colspan="7" class="text-center py-4 text-muted">
+                                    <i class="bi bi-check2-circle text-success fs-3 d-block mb-1"></i>
+                                    Aucune proposition en attente de validation.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
             <div class="row">
                 <div class="col-md-6">
                     <div class="card-custom border-top border-4 border-danger">
                         <h5 class="fw-bold mb-3">Fournisseurs</h5>
                         <form id="formFournisseur" onsubmit="sauvegarderFournisseur(event)">
-                            <input type="hidden" id="adm-f-uid"><div class="mb-2"><input type="text" id="adm-f-nom" class="form-control" placeholder="Nom" required></div><div class="mb-2"><select id="adm-f-cat" class="form-select"><option value="Quincaillerie">Quincaillerie</option><option value="Bois">Bois</option><option value="Électricité">Électricité</option><option value="Isolation">Isolation</option><option value="Métal">Métal</option><option value="Carrelage">Carrelage</option></select></div><div class="mb-2"><input type="text" id="adm-f-desc" class="form-control" placeholder="Description"></div><div class="mb-2"><input type="text" id="adm-f-prod" class="form-control" placeholder="Produit"></div><div class="mb-3"><input type="url" id="adm-f-lien" class="form-control" placeholder="Lien" required></div><button type="submit" id="btn-save-f" class="btn btn-dark w-100">Enregistrer</button>
+                            <input type="hidden" id="adm-f-uid">
+                            <div class="mb-2"><input type="text" id="adm-f-nom" class="form-control" placeholder="Nom" required></div>
+                            <div class="mb-2">
+                                <select id="adm-f-cat" class="form-select" onchange="onAdminCategoryChange()">
+                                    <option value="Quincaillerie">Quincaillerie</option>
+                                    <option value="Bois">Bois</option>
+                                    <option value="Électricité">Électricité</option>
+                                    <option value="Isolation">Isolation</option>
+                                    <option value="Métal">Métal</option>
+                                    <option value="Carrelage">Carrelage</option>
+                                    <option value="__NEW__">+ Nouvelle catégorie...</option>
+                                </select>
+                                <input type="text" id="adm-f-cat-new" class="form-control mt-2" placeholder="Nom de la nouvelle catégorie" style="display:none;">
+                            </div>
+                            <div class="mb-2"><input type="text" id="adm-f-desc" class="form-control" placeholder="Description"></div>
+                            <div class="mb-2"><input type="text" id="adm-f-prod" class="form-control" placeholder="Produit"></div>
+                            <div class="mb-3"><input type="url" id="adm-f-lien" class="form-control" placeholder="Lien" required></div>
+                            <button type="submit" id="btn-save-f" class="btn btn-dark w-100">Enregistrer</button>
                         </form>
                     </div>
                 </div>
@@ -391,366 +821,157 @@
         </div>
     </footer>
 
+    <!-- MODALE: PROPOSER UN FOURNISSEUR -->
+    <div class="modal fade" id="modalProposerFournisseur" tabindex="-1" aria-labelledby="modalProposerFournisseurLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title fw-bold" id="modalProposerFournisseurLabel">
+                        <i class="bi bi-plus-circle me-2 text-warning"></i>Proposer un fournisseur
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <form id="formProposerFournisseur" onsubmit="envoyerPropositionFournisseur(event)">
+                    <div class="modal-body p-4">
+                        <p class="text-muted small mb-3">
+                            Partagez une nouvelle référence avec la communauté. Votre proposition sera examinée par un administrateur avant d'être publiée.
+                        </p>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold" for="prop-f-nom">Nom du fournisseur <span class="text-danger">*</span></label>
+                            <input type="text" id="prop-f-nom" class="form-control" placeholder="Ex: Würth France" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold" for="prop-f-cat">Catégorie <span class="text-danger">*</span></label>
+                            <select id="prop-f-cat" class="form-select" required>
+                                <option value="">— Choisir une catégorie —</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold" for="prop-f-prod">Produits principaux <span class="text-danger">*</span></label>
+                            <input type="text" id="prop-f-prod" class="form-control" placeholder="Ex: Charnières, coulisses, fixations" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold" for="prop-f-lien">Lien du site web <span class="text-danger">*</span></label>
+                            <input type="url" id="prop-f-lien" class="form-control" placeholder="https://www.exemple.fr" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold" for="prop-f-desc">Description courte <span class="text-muted fw-normal">(optionnel)</span></label>
+                            <textarea id="prop-f-desc" class="form-control" rows="2" placeholder="Spécialiste de la quincaillerie professionnelle..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                        <button type="submit" id="btn-submit-proposition" class="btn btn-primary fw-bold px-4">Envoyer la proposition</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALE: MES PROPOSITIONS (ESPACE UTILISATEUR) -->
+    <div class="modal fade" id="modalMesPropositions" tabindex="-1" aria-labelledby="modalMesPropositionsLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-dark text-white">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-card-checklist text-warning fs-5"></i>
+                        <h5 class="modal-title fw-bold m-0" id="modalMesPropositionsLabel">Mes propositions de fournisseurs</h5>
+                        <span id="badge-user-prop-count" class="badge rounded-pill bg-warning text-dark px-2">0</span>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <div class="p-3 bg-light border-bottom text-muted small">
+                        Suivez l'état de modération de vos suggestions de fournisseurs en temps réel.
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle m-0">
+                            <thead class="table-light small text-muted">
+                                <tr>
+                                    <th class="ps-3">Fournisseur</th>
+                                    <th>Catégorie</th>
+                                    <th>Produits</th>
+                                    <th>Date</th>
+                                    <th>Statut</th>
+                                    <th class="text-end pe-3">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyMesPropositions">
+                                <tr>
+                                    <td colspan="6" class="text-center py-4 text-muted">
+                                        <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+                                        Chargement de vos propositions...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-dark px-4" data-bs-dismiss="modal">Fermer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALE: MODIFIER LA PROPOSITION (ADMIN AVANT VALIDATION) -->
+    <div class="modal fade" id="modalEditerProposition" tabindex="-1" aria-labelledby="modalEditerPropositionLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title fw-bold" id="modalEditerPropositionLabel">
+                        <i class="bi bi-pencil-square me-2 text-warning"></i>Modifier la proposition
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <form id="formEditerProposition" onsubmit="sauvegarderModifProposition(event, false)">
+                    <input type="hidden" id="edit-prop-id">
+                    <div class="modal-body p-4">
+                        <div class="alert alert-info py-2 px-3 small mb-3">
+                            <i class="bi bi-info-circle me-1"></i> Vous pouvez corriger les informations avant de valider la proposition.
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold" for="edit-prop-nom">Nom du fournisseur <span class="text-danger">*</span></label>
+                            <input type="text" id="edit-prop-nom" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold" for="edit-prop-cat">Catégorie <span class="text-danger">*</span></label>
+                            <select id="edit-prop-cat" class="form-select" required></select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold" for="edit-prop-prod">Produits principaux <span class="text-danger">*</span></label>
+                            <input type="text" id="edit-prop-prod" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold" for="edit-prop-lien">Lien du site web <span class="text-danger">*</span></label>
+                            <input type="url" id="edit-prop-lien" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold" for="edit-prop-desc">Description</label>
+                            <textarea id="edit-prop-desc" class="form-control" rows="2"></textarea>
+                        </div>
+                        <div class="small text-muted" id="edit-prop-meta"></div>
+                    </div>
+                    <div class="modal-footer bg-light d-flex justify-content-between">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                        <div class="d-flex gap-2">
+                            <button type="submit" id="btn-save-modif-prop" class="btn btn-outline-primary fw-bold">
+                                <i class="bi bi-save me-1"></i>Enregistrer
+                            </button>
+                            <button type="button" id="btn-save-validate-prop" class="btn btn-success fw-bold" onclick="sauvegarderModifProposition(event, true)">
+                                <i class="bi bi-check2-circle me-1"></i>Valider & Publier
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script> 
     
-    <script>
-        // --- CALCULATRICES ---
-        function calcPoids() {
-            const L = (parseFloat(document.getElementById('calc-L').value) || 0) / 1000;
-            const l = (parseFloat(document.getElementById('calc-l').value) || 0) / 1000;
-            const ep = (parseFloat(document.getElementById('calc-ep').value) || 0) / 1000;
-            const mat = parseFloat(document.getElementById('calc-mat').value) || 750;
-            document.getElementById('res-poids').innerText = (L * l * ep * mat).toFixed(2);
-        }
-        function calcSurf() {
-            const L = parseFloat(document.getElementById('surf-L').value) || 0;
-            const H = parseFloat(document.getElementById('surf-H').value) || 0;
-            const deduct = parseFloat(document.getElementById('surf-deduct').value) || 0;
-            let surf = (L * H) - deduct; if(surf < 0) surf = 0;
-            document.getElementById('res-surf').innerText = surf.toFixed(2);
-        }
-        function convInchToMm() {
-            const i = parseFloat(document.getElementById('conv-inch').value);
-            document.getElementById('conv-mm').value = !isNaN(i) ? (i * 25.4).toFixed(2) : "";
-        }
-        function convMmToInch() {
-            const m = parseFloat(document.getElementById('conv-mm').value);
-            document.getElementById('conv-inch').value = !isNaN(m) ? (m / 25.4).toFixed(3) : "";
-        }
-
-        // --- ESCALIER EXPERT (V6) ---
-        function updateEscLabel() {
-            const type = document.getElementById('esc-type').value;
-            const label = document.getElementById('label-rec');
-            label.innerText = type === 'L' ? "Ligne de foulée (mm)" : "Reculement (mm)";
-        }
-
-        function calcEscalier() {
-            const ht = parseFloat(document.getElementById('esc-ht').value);
-            const largeur = parseFloat(document.getElementById('esc-largeur').value);
-            let rec = parseFloat(document.getElementById('esc-rec').value); 
-            const type = document.getElementById('esc-type').value;
-            const longTremie = parseFloat(document.getElementById('esc-tremie').value) || 0;
-            const epDalle = parseFloat(document.getElementById('esc-dalle').value) || 0;
-
-            const titre = document.getElementById('esc-res-titre');
-            const txt = document.getElementById('esc-res-txt');
-            const box = document.querySelector('#esc-ht').closest('.card-custom').querySelector('.result-box');
-            const detailsBox = document.getElementById('esc-details');
-            const echappeeBox = document.getElementById('esc-echappee-box');
-
-            if (!ht || ht <= 0) {
-                titre.innerHTML = "..."; txt.innerHTML = "Entrez la hauteur.";
-                box.style.borderLeft = "none"; echappeeBox.style.display = "none"; detailsBox.style.display = "none";
-                return;
-            }
-
-            let nbHauteurs = Math.round(ht / 175);
-            if (nbHauteurs < 2) nbHauteurs = 2;
-
-            if (rec && rec > 0) {
-                let blondelValide = false;
-                let tentative = 0;
-                while (!blondelValide && tentative < 10) {
-                    let h_test = ht / nbHauteurs;
-                    let g_test = rec / (nbHauteurs - 1); 
-                    let pas = (2 * h_test) + g_test;
-                    if (pas > 640) nbHauteurs++;
-                    else if (pas < 580 && nbHauteurs > 2) nbHauteurs--;
-                    else blondelValide = true;
-                    tentative++;
-                }
-            }
-
-            let h = ht / nbHauteurs;
-            let g;
-            if (rec && rec > 0) {
-                g = rec / (nbHauteurs - 1);
-            } else {
-                g = 630 - (2 * h);
-                rec = g * (nbHauteurs - 1);
-            }
-
-            let pasFoulee = (2 * h) + g;
-            let status = "success";
-            let message = "Confort optimal";
-
-            if (pasFoulee < 570) { status = "danger"; message = "⛔ Trop court (Piétine)"; }
-            else if (pasFoulee < 600) { status = "warning"; message = "⚠️ Un peu court"; }
-            else if (pasFoulee > 650) { status = "warning"; message = "⚠️ Pas trop long"; }
-            else if (pasFoulee > 670) { status = "danger"; message = "⛔ Trop long (Saut)"; }
-            else { status = "success"; message = "✅ Blondel OK (" + (pasFoulee/10).toFixed(1) + " cm)"; }
-
-            let angleRad = Math.atan(h / g);
-            let angleDeg = angleRad * (180 / Math.PI);
-            let solFoulee = rec, solInt = solFoulee, solExt = solFoulee;
-
-            if (type === 'L' && largeur > 0) {
-                let delta = largeur * 0.785;
-                solExt = solFoulee + delta;
-                solInt = solFoulee - delta;
-                if(solInt < 0) solInt = h * nbHauteurs;
-            }
-
-            let margeCoupe = 300;
-            let limonFoulee = Math.sqrt(Math.pow(ht, 2) + Math.pow(solFoulee, 2)); 
-            let limonInt = Math.sqrt(Math.pow(ht, 2) + Math.pow(solInt, 2));
-            let limonExt = Math.sqrt(Math.pow(ht, 2) + Math.pow(solExt, 2));
-
-            detailsBox.style.display = "block";
-            const angleElem = document.getElementById('res-angle');
-            angleElem.innerText = angleDeg.toFixed(1) + "°";
-            angleElem.className = (angleDeg > 45 || angleDeg < 25) ? "text-danger fw-bold" : (angleDeg > 38 ? "text-warning fw-bold" : "text-success fw-bold");
-
-            if (!largeur || largeur <= 0) {
-                document.getElementById('res-limon-int').innerText = "Manque largeur";
-                document.getElementById('res-limon-ext').innerText = ((limonFoulee + margeCoupe)/1000).toFixed(2) + " m";
-            } else {
-                document.getElementById('res-limon-int').innerText = ((limonInt + margeCoupe)/1000).toFixed(2) + " m";
-                document.getElementById('res-limon-ext').innerText = ((limonExt + margeCoupe)/1000).toFixed(2) + " m";
-            }
-
-            if (longTremie > 0 && epDalle > 0) {
-                echappeeBox.style.display = "block";
-                let distanceAuBord = solFoulee - longTremie;
-                const eVal = document.getElementById('res-echappee-val');
-                const eMsg = document.getElementById('res-echappee-msg');
-                if (distanceAuBord < 0) { eVal.innerHTML = "∞"; eMsg.innerHTML = "<span class='text-success'>Trémie large</span>"; }
-                else {
-                    let nbMarchesBord = Math.ceil(distanceAuBord / g);
-                    let echappee = ht - (nbMarchesBord * h) - epDalle;
-                    eVal.innerHTML = (echappee / 1000).toFixed(2) + " m";
-                    if (echappee < 1900) { eMsg.innerHTML = "⛔ Tête !"; eMsg.className = "text-danger fw-bold"; if(status!=="danger") status="warning"; }
-                    else { eMsg.innerHTML = "✅ OK"; eMsg.className = "text-success"; }
-                }
-            } else { echappeeBox.style.display = "none"; }
-
-            const colors = { "success": "#198754", "warning": "#ffc107", "danger": "#dc3545" };
-            box.style.borderLeft = `5px solid ${colors[status]}`;
-            titre.style.color = colors[status];
-            titre.innerHTML = `${nbHauteurs} hauteurs <small class="text-muted">(${nbHauteurs-1} marches)</small>`;
-            txt.innerHTML = `h: ${h.toFixed(1)}mm | g: <strong>${g.toFixed(1)} mm</strong><br><small class="text-muted">Reculement : ${rec.toFixed(0)} mm</small><br><span style="color:${colors[status]}">${message}</span>`;
-        }
-
-        // --- FAUX PLAFOND (V9) ---
-        function calcPlafond() {
-            const L = parseFloat(document.getElementById('plaf-L').value);
-            const l = parseFloat(document.getElementById('plaf-l').value);
-            const type = document.getElementById('plaf-type').value;
-
-            const titre = document.getElementById('plaf-res-titre');
-            const boxCalepinage = document.getElementById('plaf-calepinage');
-            const boxMatos = document.getElementById('plaf-matos');
-            const box = document.querySelector('#plaf-L').closest('.card-custom').querySelector('.result-box');
-
-            if (!L || !l || L <= 0 || l <= 0) {
-                titre.innerHTML = "..."; titre.className = "fw-bold mb-1 text-center";
-                box.style.borderLeft = "none"; boxCalepinage.style.display = "none"; boxMatos.style.display = "none";
-                return;
-            }
-
-            let dL, dl;
-            if (type === "1200-600") { dL = 1200; dl = 600; } else { dL = 600; dl = 600; }
-
-            function optimiserCalepinage(dimSalle, dimDalle) {
-                let nbTheorique = dimSalle / dimDalle;
-                let nbDallesRangee = Math.ceil(nbTheorique);
-                let entier = Math.floor(nbTheorique);
-                let choix = {};
-
-                let resteJoint = dimSalle % dimDalle;
-                let riveJoint = (resteJoint === 0) ? dimDalle : (resteJoint / 2);
-
-                let riveMilieu = riveJoint + (dimDalle / 2);
-                if (riveMilieu > dimDalle) riveMilieu -= dimDalle;
-
-                if (riveJoint === dimDalle) choix = { pose: "Joint (Plein)", rive: dimDalle };
-                else if (riveMilieu > riveJoint) choix = { pose: "Centré (Milieu)", rive: riveMilieu };
-                else choix = { pose: "Joint (Axe)", rive: riveJoint };
-
-                return { pose: choix.pose, rive: choix.rive, nb: nbDallesRangee };
-            }
-
-            let resL = optimiserCalepinage(L, dL);
-            let resl = optimiserCalepinage(l, dl);
-
-            let surface = (L * l) / 1000000;
-            let perimetre = (L + l) * 2 / 1000;
-            
-            let nbDalles = resL.nb * resl.nb;
-            
-            let nbCornieres = Math.ceil(perimetre / 3);
-            let grandeDim = Math.max(L, l);
-            let petiteDim = Math.min(L, l);
-            let nbRangeesPorteurs = Math.ceil((petiteDim / 1000) / 1.2);
-            let longPorteursTotale = nbRangeesPorteurs * (grandeDim / 1000);
-            let nbPorteurs = Math.ceil(longPorteursTotale / 3.6);
-            let nbEnt1200 = Math.ceil((surface * 1.7) / 1.2);
-            let nbEnt600 = (type === "600-600") ? Math.ceil((surface * 0.85) / 0.6) : 0;
-
-            titre.innerText = surface.toFixed(2) + " m²";
-            titre.className = "fw-bold mb-1 text-center text-primary";
-            box.style.borderLeft = "5px solid #0d6efd";
-
-            boxCalepinage.style.display = "block";
-            document.getElementById('res-pose-L').innerText = resL.pose + " (" + resL.nb + " rangs)";
-            document.getElementById('res-rive-L').innerText = "Rives : " + resL.rive.toFixed(0) + " mm";
-            document.getElementById('res-pose-l').innerText = resl.pose + " (" + resl.nb + " rangs)";
-            document.getElementById('res-rive-l').innerText = "Rives : " + resl.rive.toFixed(0) + " mm";
-
-            boxMatos.style.display = "flex";
-            document.getElementById('qty-dalles').innerText = nbDalles;
-            document.getElementById('qty-porteurs').innerText = nbPorteurs;
-            document.getElementById('qty-cornieres').innerText = nbCornieres;
-            document.getElementById('qty-ent-1200').innerText = nbEnt1200;
-            document.getElementById('qty-ent-600').innerText = nbEnt600;
-        }
-
-        // --- CARRELAGE (V5) ---
-        function calcCarrelage() {
-            const L = parseFloat(document.getElementById('carr-L').value);
-            const l = parseFloat(document.getElementById('carr-l').value);
-            const tL = parseFloat(document.getElementById('tile-L').value);
-            const tl = parseFloat(document.getElementById('tile-l').value);
-
-            const titre = document.getElementById('carr-res-titre');
-            const details = document.getElementById('carr-details');
-            const box = document.querySelector('#carr-L').closest('.card-custom').querySelector('.result-box');
-
-            if (!L || !l || !tL || !tl) {
-                titre.innerHTML = "Complétez les dimensions";
-                titre.className = "fw-bold mb-1 text-center text-muted";
-                box.style.borderLeft = "none"; details.style.display = "none";
-                return;
-            }
-
-            const tileL_mm = tL * 10;
-            const tilel_mm = tl * 10;
-            const surfaceReelle = (L * l) / 1000000;
-
-            let nbL = Math.ceil(L / tileL_mm);
-            let nbl = Math.ceil(l / tilel_mm);
-            let totalCarreauxNet = nbL * nbl;
-            let nbCarreauxFinal = Math.ceil(totalCarreauxNet * 1.05);
-
-            let grandCote = Math.max(tL, tl);
-            let conso = 4.5; 
-            let typeEnc = "Simple (4.5kg)";
-            if (grandCote >= 40) { conso = 8; typeEnc = "Double (8kg)"; }
-            let qtyColle = Math.ceil(surfaceReelle * conso * 1.10);
-
-            let perimetre = (L + l) * 2 / 1000;
-            let longPlinthe = grandCote / 100;
-            let nbPlinthesNet = Math.ceil(perimetre / longPlinthe);
-            let nbPlinthesFinal = Math.ceil(nbPlinthesNet * 1.05);
-
-            titre.innerHTML = `<i class="bi bi-rulers me-2"></i>Surface : ${surfaceReelle.toFixed(2)} m²`;
-            titre.className = "fw-bold mb-2 text-center text-info";
-            box.style.borderLeft = "5px solid #0dcaf0"; 
-
-            details.style.display = "flex";
-            document.getElementById('res-nb-carreaux').innerText = nbCarreauxFinal;
-            document.getElementById('res-grille-info').innerHTML = `Pose : <strong>${nbL} x ${nbl}</strong> = ${totalCarreauxNet} carreaux nets`;
-            document.getElementById('res-colle').innerText = qtyColle;
-            document.getElementById('info-encollage').innerText = typeEnc + " +10%";
-            document.getElementById('res-plinthes-ml').innerText = perimetre.toFixed(2) + " m";
-            document.getElementById('res-plinthes-nb').innerText = nbPlinthesFinal;
-        }
-    </script>
-
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getFirestore, collection, getDocs, addDoc, doc, updateDoc, deleteDoc, query, where, setDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-        import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-
-        const firebaseConfig = { apiKey: "AIzaSyC70c8hVhGU7uFJad-Su2CMrm-TCxlbsoM", authDomain: "proressources-3dab4.firebaseapp.com", projectId: "proressources-3dab4", storageBucket: "proressources-3dab4.firebasestorage.app", messagingSenderId: "940538561110", appId: "1:940538561110:web:f8ca7e1cbc8e73b02c31f7" };
-        const app = initializeApp(firebaseConfig); const db = getFirestore(app); const auth = getAuth(app); const provider = new GoogleAuthProvider(); const ADMIN_EMAIL = "3d.build.007@gmail.com";
-        let currentUser = null, fournisseursData = [], biblioData = [], triState = { col: 'nom', sens: 1 }, userFavorites = new Set(); 
-
-        window.loginWithGoogle = async () => { try { await signInWithPopup(auth, provider); } catch(e){ Swal.fire("Erreur", e.message, "error"); } }
-        window.logout = async () => { await signOut(auth); location.reload(); }
-        window.trier = function(col) { if(triState.col === col) triState.sens *= -1; else { triState.col = col; triState.sens = 1; } fa(); }
-        window.open3DViewer = function(url) {
-            const viewer = document.getElementById('viewer3d');
-            viewer.src = url;
-            const modal = new window.bootstrap.Modal(document.getElementById('modal3D'));
-            modal.show();
-        }
-
-        async function loadFavorites() {
-            if (!currentUser) return;
-            const q = query(collection(db, "favoris"), where("uid", "==", currentUser.uid));
-            const qs = await getDocs(q); userFavorites.clear(); qs.forEach((d) => userFavorites.add(d.data().itemId)); fa(); fb();
-        }
-        window.toggleFavorite = async function(type, id) {
-            if (!currentUser) { Swal.fire("Oups", "Connectez-vous !", "warning"); return; }
-            const favId = currentUser.uid + "_" + id;
-            if (userFavorites.has(id)) {
-                try { await deleteDoc(doc(db, "favoris", favId)); userFavorites.delete(id); document.getElementById(`fav-btn-${id}`)?.classList.replace('bi-star-fill', 'bi-star'); document.getElementById(`fav-btn-${id}`)?.classList.remove('text-warning'); if(document.getElementById('section-favoris').style.display === 'block') renderFavoritesPage(); } catch(e) {}
-            } else {
-                try { await setDoc(doc(db, "favoris", favId), { uid: currentUser.uid, itemId: id, type: type }); userFavorites.add(id); document.getElementById(`fav-btn-${id}`)?.classList.replace('bi-star', 'bi-star-fill'); document.getElementById(`fav-btn-${id}`)?.classList.add('text-warning'); } catch(e) {}
-            }
-        }
-
-        onAuthStateChanged(auth, async (user) => {
-            if (user) {
-                currentUser = user; updateUIState(true, user); await loadFavorites();
-                const isAdmin = user.email === ADMIN_EMAIL; const isLamache = user.email.endsWith("@lamache.org");
-                if (isAdmin) { document.getElementById('nav-admin').style.display = 'block'; document.getElementById('nav-biblio-li').style.display = 'block'; toggleAds(false); }
-                else if (isLamache) { document.getElementById('nav-admin').style.display = 'none'; document.getElementById('nav-biblio-li').style.display = 'none'; toggleAds(false); }
-                else { document.getElementById('nav-admin').style.display = 'none'; document.getElementById('nav-biblio-li').style.display = 'none'; toggleAds(true); } //changement affichage bibliothque 3d
-                document.getElementById('nav-favoris-li').style.display = 'block';
-                if(fournisseursData.length > 0) renderFournisseurs(fournisseursData);
-            } else {
-                currentUser = null; updateUIState(false, null); document.getElementById('nav-admin').style.display = 'none'; document.getElementById('nav-biblio-li').style.display = 'none'; document.getElementById('nav-favoris-li').style.display = 'none'; userFavorites.clear(); toggleAds(true);
-                if(fournisseursData.length > 0) renderFournisseurs(fournisseursData);
-            }
-        });
-
-        function toggleAds(show) { const d = show ? 'block' : 'none'; document.getElementById('ad-left').style.display = d; document.getElementById('ad-right').style.display = d; }
-        function updateUIState(isLoggedIn, user) {
-            if (isLoggedIn) { document.getElementById('logged-out-view').style.display = 'none'; document.getElementById('logged-in-view').style.display = 'block'; document.getElementById('user-name').innerText = user.displayName.split(' ')[0]; document.getElementById('user-photo').src = user.photoURL; loadBibliotheque(); }
-            else { document.getElementById('logged-out-view').style.display = 'block'; document.getElementById('logged-in-view').style.display = 'none'; }
-            document.getElementById('auth-wall').style.display = isLoggedIn ? 'none' : 'block'; document.getElementById('biblio-content').style.display = isLoggedIn ? 'block' : 'none';
-        }
-        window.changerOnglet = function(onglet) {
-            ['annuaire', 'outils', 'biblio', 'admin', 'favoris'].forEach(id => { document.getElementById('section-'+id).style.display = 'none'; if(document.getElementById('btn-'+id)) document.getElementById('btn-'+id).classList.remove('active'); });
-            document.getElementById('section-'+onglet).style.display = 'block'; if(document.getElementById('btn-'+onglet)) document.getElementById('btn-'+onglet).classList.add('active');
-            if(onglet === 'favoris') renderFavoritesPage();
-        }
-        function renderFavoritesPage() {
-            const tbody = document.getElementById('favBody'); tbody.innerHTML = ""; let count = 0;
-            fournisseursData.forEach(item => { if (userFavorites.has(item.docId)) { count++; tbody.innerHTML += `<tr><td class="fw-bold">${item.nom}</td><td><span class="badge badge-soft badge-blue">Fournisseur</span></td><td class="text-muted small">${item.desc}</td><td class="text-end"><a href="${item.lien}" target="_blank" class="btn btn-sm btn-outline-dark">Voir</a> <button onclick="toggleFavorite('fournisseurs', '${item.docId}')" class="btn btn-sm text-danger"><i class="bi bi-x-lg"></i></button></td></tr>`; } });
-            biblioData.forEach(item => { if (userFavorites.has(item.docId)) { count++; tbody.innerHTML += `<tr><td class="fw-bold">${item.nom}</td><td><span class="badge badge-soft badge-warning text-dark">3D</span></td><td class="text-muted small">${item.logiciel}</td><td class="text-end"><a href="${item.lien}" target="_blank" class="btn btn-sm btn-outline-dark">DL</a> <button onclick="toggleFavorite('biblio', '${item.docId}')" class="btn btn-sm text-danger"><i class="bi bi-x-lg"></i></button></td></tr>`; } });
-            if (count === 0) tbody.innerHTML = `<tr><td colspan="4" class="text-center p-5 text-muted"><i class="bi bi-star display-4 d-block mb-3"></i>Aucun favori.</td></tr>`;
-        }
-
-        window.supprimerItem = async function(col, id) { Swal.fire({title:'Sûr ?', icon:'warning', showCancelButton:true, confirmButtonColor:'#d33'}).then(async (r) => { if (r.isConfirmed) { await deleteDoc(doc(db, col, id)); col === "fournisseurs" ? loadFournisseurs(true) : loadBibliotheque(true); Swal.fire('Supprimé', '', 'success'); } }) }
-        window.editerFournisseur = function(id) { const i = fournisseursData.find(x => x.docId === id); document.getElementById('adm-f-uid').value = i.docId; document.getElementById('adm-f-nom').value = i.nom; document.getElementById('adm-f-cat').value = i.categorie; document.getElementById('adm-f-desc').value = i.desc; document.getElementById('adm-f-prod').value = i.produit; document.getElementById('adm-f-lien').value = i.lien; document.getElementById('btn-save-f').innerText = "Modifier"; document.getElementById('btn-save-f').classList.replace('btn-dark', 'btn-warning'); changerOnglet('admin'); }
-        window.editerBiblio = function(id) { const i = biblioData.find(x => x.docId === id); document.getElementById('adm-b-uid').value = i.docId; document.getElementById('adm-b-nom').value = i.nom; document.getElementById('adm-b-log').value = i.logiciel; document.getElementById('adm-b-type').value = i.type; document.getElementById('adm-b-cat').value = i.categorie; document.getElementById('adm-b-desc').value = i.desc; document.getElementById('adm-b-lien').value = i.lien; document.getElementById('adm-b-visu').value = i.lien3d || ""; document.getElementById('adm-b-prix').value = i.prix; document.getElementById('btn-save-b').innerText = "Modifier"; document.getElementById('btn-save-b').classList.replace('btn-dark', 'btn-warning'); changerOnglet('admin'); }
-        window.resetAdminForms = function() { document.getElementById('formFournisseur').reset(); document.getElementById('adm-f-uid').value = ""; document.getElementById('btn-save-f').innerText="Ajouter"; document.getElementById('btn-save-f').classList.replace('btn-warning','btn-dark'); document.getElementById('formBiblio').reset(); document.getElementById('adm-b-uid').value = ""; document.getElementById('btn-save-b').innerText="Ajouter"; document.getElementById('btn-save-b').classList.replace('btn-warning','btn-dark'); }
-        
-        window.sauvegarderFournisseur = async function(e) { e.preventDefault(); const uid = document.getElementById('adm-f-uid').value; const d = { nom: document.getElementById('adm-f-nom').value, categorie: document.getElementById('adm-f-cat').value, desc: document.getElementById('adm-f-desc').value, produit: document.getElementById('adm-f-prod').value, lien: document.getElementById('adm-f-lien').value }; try { if(uid) await updateDoc(doc(db, "fournisseurs", uid), d); else await addDoc(collection(db, "fournisseurs"), d); resetAdminForms(); loadFournisseurs(true); changerOnglet('annuaire'); Swal.fire("Succès", "", "success"); } catch(e){Swal.fire("Erreur",e.message,"error");} }
-        window.sauvegarderFichier = async function(e) { e.preventDefault(); const uid = document.getElementById('adm-b-uid').value; const d = { nom: document.getElementById('adm-b-nom').value, logiciel: document.getElementById('adm-b-log').value, type: document.getElementById('adm-b-type').value, categorie: document.getElementById('adm-b-cat').value, desc: document.getElementById('adm-b-desc').value, lien: document.getElementById('adm-b-lien').value, lien3d: document.getElementById('adm-b-visu').value, prix: Number(document.getElementById('adm-b-prix').value) }; try { if(uid) await updateDoc(doc(db, "bibliotheque", uid), d); else await addDoc(collection(db, "bibliotheque"), d); resetAdminForms(); loadBibliotheque(true); changerOnglet('biblio'); Swal.fire("Succès", "", "success"); } catch(e){Swal.fire("Erreur",e.message,"error");} }
-
-        async function loadFournisseurs(force=false) { if(!force && fournisseursData.length>0) return; const s = await getDocs(collection(db, "fournisseurs")); fournisseursData=[]; s.forEach(d=>fournisseursData.push({...d.data(), docId:d.id})); document.getElementById('loader-annuaire').style.display='none'; document.getElementById('table-annuaire-wrap').style.display='table'; renderFournisseurs(fournisseursData); }
-        function renderFournisseurs(data) { const b = document.getElementById("tableBody"); b.innerHTML=""; document.getElementById("stat-f-total").innerText=data.length; document.getElementById("stat-f-cat").innerText=[...new Set(data.map(i=>i.categorie))].length; const isAdmin = currentUser && currentUser.email === ADMIN_EMAIL; if(data.length===0) b.innerHTML="<tr><td colspan='6' class='text-center p-4 text-muted'>Aucun résultat.</td></tr>"; data.forEach(i => { let badge='badge-gray'; if(i.categorie==='Quincaillerie') badge='badge-purple'; else if(i.categorie==='Bois') badge='badge-orange'; else if(i.categorie==='Isolation') badge='badge-green'; else if(['Électricité','Métal'].includes(i.categorie)) badge='badge-blue'; let btns = isAdmin ? `<button class="btn btn-sm btn-edit" onclick="editerFournisseur('${i.docId}')"><i class="bi bi-pencil-fill"></i></button><button class="btn btn-sm btn-delete" onclick="supprimerItem('fournisseurs', '${i.docId}')"><i class="bi bi-trash-fill"></i></button>` : ''; let starClass = userFavorites.has(i.docId) ? "bi-star-fill text-warning" : "bi-star"; let starBtn = currentUser ? `<i class="bi ${starClass} btn-fav" id="fav-btn-${i.docId}" onclick="toggleFavorite('fournisseurs', '${i.docId}')"></i>` : ''; b.innerHTML+=`<tr class="table-row-hover"><td class="ps-4 d-flex align-items-center">${starBtn}<span class="fw-bold text-dark">${i.nom||""}</span></td><td><span class="badge badge-soft ${badge}">${i.categorie||""}</span></td><td class="text-muted small">${i.desc||""}</td><td>${i.produit||""}</td><td class="text-end pe-4 admin-actions">${btns}<a href="${i.lien}" target="_blank" class="btn btn-visit btn-sm">Visiter</a></td></tr>`; }); }
-        
-        async function loadBibliotheque(force=false) { if(!force && biblioData.length>0) return; const s = await getDocs(collection(db, "bibliotheque")); biblioData=[]; s.forEach(d=>biblioData.push({...d.data(), docId:d.id})); document.getElementById('loader-biblio').style.display='none'; document.getElementById('table-biblio-wrap').style.display='table'; renderBibliotheque(biblioData); }
-        function renderBibliotheque(data) { const b = document.getElementById("biblioBody"); b.innerHTML=""; document.getElementById("stat-b-total").innerText=data.length; const isAdmin = currentUser && currentUser.email === ADMIN_EMAIL; if(data.length===0) b.innerHTML="<tr><td colspan='6' class='text-center p-4 text-muted'>Aucun fichier.</td></tr>"; data.forEach(i => { let log='background:#eee; color:#333;'; if(i.logiciel==='SolidWorks') log='background:#FFFBEB; color:#B45309; border:1px solid #FEF3C7;'; if(i.logiciel==='SketchUp') log='background:#EFF6FF; color:#1D4ED8; border:1px solid #DBEAFE;'; let btns = isAdmin ? `<button class="btn btn-sm btn-edit" onclick="editerBiblio('${i.docId}')"><i class="bi bi-pencil-fill"></i></button><button class="btn btn-sm btn-delete" onclick="supprimerItem('bibliotheque', '${i.docId}')"><i class="bi bi-trash-fill"></i></button>` : ''; let dl = i.prix===0 ? `<a href="${i.lien||'#'}" target="_blank" class="btn btn-sm btn-warning text-white fw-bold"><i class="bi bi-download"></i></a>` : `<button class="btn btn-sm btn-dark fw-bold">${i.prix} €</button>`; let starClass = userFavorites.has(i.docId) ? "bi-star-fill text-warning" : "bi-star"; let starBtn = currentUser ? `<i class="bi ${starClass} btn-fav" id="fav-btn-${i.docId}" onclick="toggleFavorite('biblio', '${i.docId}')"></i>` : ''; 
-        let visuBtn = i.lien3d ? `<button onclick="open3DViewer('${i.lien3d}')" class="btn btn-sm btn-info text-white me-2"><i class="bi bi-box"></i></button>` : '';
-        b.innerHTML+=`<tr class="table-row-hover"><td class="ps-4 d-flex align-items-center">${starBtn}<span class="fw-bold text-dark">${i.nom||""}</span></td><td><span class="badge" style="${log}">${i.logiciel}</span></td><td class="text-muted small">${i.desc||""}</td><td>${i.categorie||""}</td><td class="text-end pe-4 admin-actions">${btns}${visuBtn}${dl}</td></tr>`; }); }
-
-        const fa = () => { const s=document.getElementById("searchInput").value.toLowerCase(), t=document.getElementById("typeFilter").value; let f = fournisseursData.filter(i=>(i.nom||"").toLowerCase().includes(s) && (t===""||i.categorie===t)); f.sort((a,b)=>{ let va=(a[triState.col]||"").toLowerCase(), vb=(b[triState.col]||"").toLowerCase(); if(va<vb)return -1*triState.sens; if(va>vb)return 1*triState.sens; return 0; }); renderFournisseurs(f); };
-        document.getElementById("searchInput").addEventListener("keyup", fa); document.getElementById("typeFilter").addEventListener("change", fa);
-        const fb = () => { const s=document.getElementById("searchBiblio").value.toLowerCase(), l=document.getElementById("filterLogiciel").value; renderBibliotheque(biblioData.filter(i=>(i.nom||"").toLowerCase().includes(s) && (l===""||i.logiciel===l))); };
-        document.getElementById("searchBiblio").addEventListener("keyup", fb); document.getElementById("filterLogiciel").addEventListener("change", fb);
-        
-        loadFournisseurs();
-    </script>
+    <script type="module" src="src/app.js"></script>
 </body>
-
 </html>
-
 

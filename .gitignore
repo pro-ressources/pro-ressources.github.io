@@ -1,0 +1,78 @@
+# ══════════════════════════════════════════════════════════════
+# ProRessources — .gitignore
+# ══════════════════════════════════════════════════════════════
+
+# === Données utilisateur (NE JAMAIS VERSIONNER) ===
+api/data/clients.json
+api/data/config.json
+api/data/devis/
+api/data/logo.png
+api/data/test_layout.pdf
+
+# Bases de données
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Données clients (dossier legacy complet)
+api/data/
+
+# Notes de travail privées
+CONTEXTE.md
+docs/notes.txt
+
+# === Secrets & Credentials ===
+.env
+.env.local
+.env.production
+*.env
+firebase-service-account.json
+**/firebase-service-account*.json
+
+# === Python ===
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+.venv/
+venv/
+env/
+
+# === Node.js ===
+node_modules/
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+
+# === IDE ===
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# === OS ===
+.DS_Store
+Thumbs.db
+Desktop.ini
+ehthumbs.db
+
+# === Fichiers obsolètes (à supprimer du dépôt) ===
+app.old.js
+fix_encoding.py
+
+# === Assets surdimensionnés (optimiser avant de versionner) ===
+# Décommentez si vous ne voulez pas versionner les logos bruts :
+# assets/img/logo.png
+# assets/img/logo2.png
+
+# === Logs ===
+*.log
+npm-debug.log*

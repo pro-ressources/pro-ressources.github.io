@@ -1,0 +1,176 @@
+/* directory.css — Styles pour l'Annuaire des Fournisseurs */
+
+/* Puces / Chips de catégories */
+.category-chips-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.category-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 99px;
+  font-size: 0.825rem;
+  font-weight: 500;
+  border: 1px solid #e2e8f0;
+  background-color: #ffffff;
+  color: #475569;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  user-select: none;
+}
+
+.category-chip:hover {
+  background-color: #f8fafc;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.category-chip.active {
+  background-color: #0f172a;
+  border-color: #0f172a;
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.15);
+}
+
+.category-chip .chip-count {
+  font-size: 0.75rem;
+  opacity: 0.85;
+}
+
+.category-chip.active .chip-count {
+  background-color: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  padding: 1px 6px;
+  border-radius: 10px;
+}
+
+/* Bouton effacer recherche */
+.search-clear-btn {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #94a3b8;
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 0 4px;
+  line-height: 1;
+  transition: color 0.15s;
+  z-index: 5;
+}
+
+.search-clear-btn:hover {
+  color: #0f172a;
+}
+
+/* Badges de catégories */
+.badge-soft {
+  padding: 6px 12px;
+  border-radius: 99px;
+  font-size: 0.75em;
+  font-weight: 600;
+  display: inline-block;
+  cursor: pointer;
+  transition: transform 0.15s, opacity 0.15s;
+}
+
+.badge-soft:hover {
+  transform: scale(1.05);
+  opacity: 0.9;
+}
+
+.badge-purple { background: #F3E8FF; color: #7E22CE; }
+.badge-blue { background: #E0F2FE; color: #0369A1; }
+.badge-orange { background: #FFEDD5; color: #C2410C; }
+.badge-green { background: #DCFCE7; color: #15803D; }
+.badge-teal { background: #CCFBF1; color: #0F766E; }
+.badge-amber { background: #FEF3C7; color: #B45309; }
+.badge-pink { background: #FCE7F3; color: #BE185D; }
+.badge-gray { background: #F1F5F9; color: #475569; }
+
+/* En-têtes de colonnes triables */
+.table-custom {
+  border-collapse: collapse !important;
+  width: 100%;
+}
+
+.table-custom th {
+  background-color: #0f172a;
+  color: #ffffff;
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  padding: 14px 16px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.clickable-header {
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s ease;
+}
+
+.clickable-header:hover {
+  background-color: #1e293b !important;
+}
+
+.table-custom td {
+  vertical-align: middle;
+  padding: 14px 16px;
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb !important;
+}
+
+.table-row-hover:hover td {
+  background-color: #fff7ed;
+}
+
+/* Boutons d'action */
+.btn-fav {
+  cursor: pointer;
+  color: #cbd5e1;
+  font-size: 1.25rem;
+  transition: transform 0.2s, color 0.2s;
+  background: none;
+  border: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+}
+
+.btn-fav:hover {
+  transform: scale(1.2);
+  color: #fbbf24;
+}
+
+.btn-fav.active {
+  color: #fbbf24;
+}
+
+.btn-visit {
+  background-color: #f97316;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-weight: 600;
+  transition: all 0.2s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.btn-visit:hover {
+  background-color: #ea580c;
+  color: white;
+  transform: translateY(-1px);
+}
